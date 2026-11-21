@@ -10,7 +10,7 @@
     <div th:replace="~{fragments/nav :: nav}"></div>
     <div class="page-head">
         <h1>Unit <span th:text="${detail.unitLabel()}">5D</span></h1>
-        <p><a class="button" th:href="@{/deliveries/new(unit=${detail.unitLabel()})}">Log another for this unit</a></p>
+        <p><a class="button" th:href="@{/deliveries/new(unit=${detail.unitLabel()})}">Add item</a></p>
     </div>
 
     <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>

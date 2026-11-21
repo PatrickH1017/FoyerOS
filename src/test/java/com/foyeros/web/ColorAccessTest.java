@@ -208,6 +208,52 @@ class ColorAccessTest {
     }
 
     @Test
+    void everyDeskCardHasAnAddItemButtonThatOpensTheLogFormForThatUnit() throws Exception {
+        registry.addUnit(buildingA, "5D");
+        registry.addUnit(buildingA, "6E");
+        registry.addUnit(buildingA, "A&B"); // a label with a character that must be encoded in the link
+        deliveries.log(buildingA, staffUserA.id(), "5D", front.id(), pkg.id(), null, null, null);
+        deliveries.log(buildingA, staffUserA.id(), "6E", front.id(), pkg.id(), null, null, null);
+        deliveries.log(buildingA, staffUserA.id(), "A&B", front.id(), pkg.id(), null, null, null);
+
+        String page = mvc.perform(get("/desk").with(staffA)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        // One button per card, each to the log form for its own unit, with the words on the button.
+        assertThat(StringUtils.countOccurrencesOf(page, ">Add item</a>")).isEqualTo(3);
+        assertThat(page).contains("href=\"/deliveries/new?unit=5D\"")
+                .contains("href=\"/deliveries/new?unit=6E\"")
+                .contains("href=\"/deliveries/new?unit=A%26B\"")
+                .contains("aria-label=\"Add item for unit 5D\"");
+
+        // And that address goes straight to the details step (door and what it is), with the unit already chosen.
+        mvc.perform(get("/deliveries/new").param("unit", "A&B").with(staffA))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("name=\"itemTypeId\"")));
+    }
+
+    @Test
+    void aDeskWithNothingWaitingHasNoAddItemButton() throws Exception {
+        registry.addUnit(buildingA, "5D");
+
+        mvc.perform(get("/desk").with(staffA))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Nothing is waiting.")))
+                .andExpect(content().string(not(containsString("Add item"))));
+    }
+
+    @Test
+    void theHandOverPageStillOffersAddItemForThatUnit() throws Exception {
+        var unit = registry.addUnit(buildingA, "5D");
+        deliveries.log(buildingA, staffUserA.id(), "5D", front.id(), pkg.id(), null, null, null);
+
+        mvc.perform(get("/deliveries/unit/" + unit.id()).with(staffA))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("href=\"/deliveries/new?unit=5D\"")))
+                .andExpect(content().string(containsString(">Add item</a>")));
+    }
+
+    @Test
     void theLogFormOffersBigColoredButtonsForTheDoorAndWhatWasDelivered() throws Exception {
         registry.addUnit(buildingA, "5D");
 

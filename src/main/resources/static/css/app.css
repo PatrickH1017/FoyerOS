@@ -552,6 +552,20 @@ button:hover, .button:hover {
   border-color: var(--primary-hover);
 }
 
+/* An outlined button for an action that is useful but not the main one on the screen (Add item on a Desk card,
+   next to the solid Hand over). Still the same size and a button in words. */
+.button.secondary {
+  border-width: 2px;
+  background: transparent;
+  color: var(--link);
+}
+
+.button.secondary:hover {
+  border-color: var(--primary);
+  background: var(--surface-2);
+  color: var(--link);
+}
+
 /* Buttons inside a table row or the navigation bar are quieter than the page's main action. */
 table button, .site-nav button {
   min-height: 2.4rem;
@@ -756,8 +770,13 @@ ul.desk-list {
 
 /*
  * A card lays itself out by its own width, not the screen's (a container query), so the same card works as one
- * of three columns and as a wide row on its own. Narrow: the unit and the names on one line, the door bands
- * under them, and the Hand over button across the bottom. Wide (36 rem and up): the button moves to the right.
+ * of three columns and as a wide row on its own. Add item (another item for this unit) is at the card's top right
+ * wherever there is room, and Hand over is the solid main button.
+ *   Very narrow (a phone): the unit on the left, the names with Add item under them on the right (the room beside
+ *     the unit's count and wait is empty anyway, so long names are never squeezed), the door bands, then Hand over
+ *     across the bottom.
+ *   25 rem and up: Add item moves up beside the names, at the top right.
+ *   36 rem and up: the buttons go to the right, Add item above Hand over, the same width.
  */
 .desk-card {
   container-type: inline-size;
@@ -772,27 +791,38 @@ ul.desk-list {
 .desk-body {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
-  grid-template-areas: "unit names" "doors doors" "action action";
+  grid-template-areas: "unit names" "unit add" "doors doors" "action action";
+  grid-template-rows: auto 1fr auto auto;   /* the spare height goes below Add item, not between it and the names */
   gap: 0.75rem 1rem;
   padding: 1rem;
 }
 
 .desk-unit { grid-area: unit; }
 
-/* The names and the door bands are placed on the card's own grid, so the bands can use the card's full width. */
+/* The names, Add item and the door bands are placed on the card's own grid, so the bands can use its full width. */
 .desk-main { display: contents; }
 .desk-names { grid-area: names; }
+.desk-add { grid-area: add; align-self: start; justify-self: end; }
 .desk-card ul.doors { grid-area: doors; }
 .desk-action { grid-area: action; }
+
+@container (min-width: 25rem) {
+  .desk-body {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    grid-template-areas: "unit names add" "doors doors doors" "action action action";
+    grid-template-rows: auto;
+  }
+}
 
 @container (min-width: 36rem) {
   .desk-body {
     grid-template-columns: 7rem minmax(0, 1fr) auto;
-    grid-template-areas: "unit names action" "unit doors action";
+    grid-template-areas: "unit names add" "unit doors action";
+    grid-template-rows: auto;
     align-items: center;
   }
   .desk-unit { align-self: start; }
-  .desk-action { align-self: center; }
+  .desk-add, .desk-action { align-self: center; justify-self: stretch; }
 }
 
 /*

@@ -77,6 +77,10 @@
                             th:text="${name}">Name</span><span th:unless="${status.last}">, </span></span>
                     <span class="muted" th:if="${row.residentNames().isEmpty()}">(no residents listed)</span>
                 </p>
+                <!-- Another item for a unit that already has some: straight to the details step, with the unit filled
+                     in. It comes before the door bands so the tab order follows what is on screen (top to bottom). -->
+                <a class="button secondary desk-add" th:href="@{/deliveries/new(unit=${row.unitLabel()})}"
+                   th:aria-label="'Add item for unit ' + ${row.unitLabel()}">Add item</a>
                 <ul class="doors">
                     <li class="door-row" th:each="door : ${row.doors()}" th:classappend="'tag-' + ${door.areaColor().toLowerCase()}">
                         <span th:replace="~{fragments/tags :: where(${door.areaName()}, ${door.areaColor()})}"></span>
