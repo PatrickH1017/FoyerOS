@@ -20,9 +20,16 @@
     <div th:if="${step == 'search'}">
         <form class="filters" th:action="@{/deliveries/new}" method="get">
             <label>Unit (for example 5D)
-                <input type="search" name="q" th:value="${q}" required autofocus>
+                <!-- list= connects the box to the suggestions below: the browser shows matching units, with who
+                     lives there, as the person types. -->
+                <input type="search" name="q" th:value="${q}" required autofocus autocomplete="off"
+                       list="unit-suggestions">
             </label>
             <button type="submit">Next</button>
+            <datalist id="unit-suggestions">
+                <option th:each="s : ${suggestions}" th:value="${s.unitLabel()}"
+                        th:attr="label=${#strings.listJoin(s.residentNames(), ', ')}"></option>
+            </datalist>
         </form>
         <div th:if="${matches != null}">
             <p th:if="${matches.isEmpty()}">No unit matches that.</p>

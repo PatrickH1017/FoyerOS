@@ -96,6 +96,38 @@ a { color: var(--link); text-underline-offset: 0.15em; }
 .muted { color: var(--muted); }
 .nowrap { white-space: nowrap; }
 
+/* The manager's Overview: a row of big numbers, each with a few words under it. */
+ul.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem auto;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.stat-number {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.stat-label { display: block; margin-top: 0.25rem; color: var(--muted); font-size: 0.95rem; }
+
+.stat.stat-warn { border: 2px solid var(--warn-solid); }
+.stat.stat-warn .stat-number { color: var(--warn-text); }
+
+meter { width: 6rem; height: 0.9rem; vertical-align: middle; margin-left: 0.4rem; }
+
 /* A place in a list ("1", "2") shown before a name on the manager's lists page. */
 .order {
   display: inline-block;
@@ -178,6 +210,23 @@ body > .site-nav {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--on-primary);
+}
+
+/* The page you are on: a dark pill (the screen reader hears "current page"). It is not just a color: it is also
+   bolder, and underlined, so it still stands out for anyone who cannot tell the colors apart. */
+.site-nav a[aria-current="page"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.site-nav .who a[aria-current="page"] {
+  background: none;
+  border: 0;
+  color: var(--text);
 }
 
 .site-nav details { margin-top: 0.55rem; }

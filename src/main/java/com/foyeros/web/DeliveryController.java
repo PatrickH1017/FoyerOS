@@ -88,6 +88,9 @@ public class DeliveryController {
         }
         model.addAttribute("step", "search");
         model.addAttribute("q", q == null ? "" : q);
+        // Suggestions as the person types: every active unit with who lives there (names only, like the rest of
+        // what staff see). The browser filters the list itself, so no script is needed.
+        model.addAttribute("suggestions", registry.staffListing(buildingId, null));
         return "deliveries/new";
     }
 

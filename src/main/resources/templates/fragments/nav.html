@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-    <!-- The navigation bar, included by every signed-in page. It only chooses which links to show;
-         the server still checks permission on every request. The manager's building-setup links sit in a
-         "Manage" drop-down so the bar stays short on a phone. -->
+    <!-- The navigation bar, included by every signed-in page. It only chooses which links to show and which one
+         to mark as the page you are on (aria-current, which the stylesheet draws as a dark pill and screen
+         readers announce); the server still checks permission on every request. The manager's building-setup
+         links sit in a "Manage" drop-down so the bar stays short on a phone, and it opens by itself when the
+         page you are on is one of them. -->
     <header th:fragment="nav" th:if="${nav != null}" class="site-nav">
         <div class="inner">
             <div class="bar">
@@ -13,30 +15,31 @@
                 </form>
             </div>
             <p class="who"><span th:text="${nav.userName()}">name</span>, <span th:text="${nav.buildingName()}">building</span>
-                &middot; <a th:href="@{/password}">Change password</a></p>
+                &middot; <a th:href="@{/password}" th:attr="aria-current=${nav.current() == 'password'} ? 'page'">Change password</a></p>
 
             <nav aria-label="Main">
                 <ul>
-                    <li th:if="${nav.deliveries()}"><a th:href="@{/desk}">Desk</a></li>
-                    <li th:if="${nav.deliveries()}"><a class="primary" th:href="@{/deliveries/new}">Log a delivery</a></li>
-                    <li th:if="${nav.deliveries()}"><a th:href="@{/history}">History</a></li>
-                    <li th:if="${nav.worker()}"><a th:href="@{/maintenance}">Maintenance</a></li>
-                    <li th:if="${nav.worker()}"><a th:href="@{/maintenance/new}">Enter a request</a></li>
-                    <li th:if="${nav.worker()}"><a th:href="@{/registry}">Registry</a></li>
-                    <li th:if="${nav.resident()}"><a th:href="@{/my/requests}">My requests</a></li>
-                    <li th:if="${nav.resident()}"><a class="primary" th:href="@{/my/requests/new}">Report a problem</a></li>
+                    <li th:if="${nav.deliveries()}"><a th:href="@{/desk}" th:attr="aria-current=${nav.current() == 'desk'} ? 'page'">Desk</a></li>
+                    <li th:if="${nav.deliveries()}"><a class="primary" th:href="@{/deliveries/new}" th:attr="aria-current=${nav.current() == 'log'} ? 'page'">Log a delivery</a></li>
+                    <li th:if="${nav.deliveries()}"><a th:href="@{/history}" th:attr="aria-current=${nav.current() == 'history'} ? 'page'">History</a></li>
+                    <li th:if="${nav.worker()}"><a th:href="@{/maintenance}" th:attr="aria-current=${nav.current() == 'maintenance'} ? 'page'">Maintenance</a></li>
+                    <li th:if="${nav.worker()}"><a th:href="@{/maintenance/new}" th:attr="aria-current=${nav.current() == 'enter'} ? 'page'">Enter a request</a></li>
+                    <li th:if="${nav.worker()}"><a th:href="@{/registry}" th:attr="aria-current=${nav.current() == 'registry'} ? 'page'">Registry</a></li>
+                    <li th:if="${nav.resident()}"><a th:href="@{/my/requests}" th:attr="aria-current=${nav.current() == 'mine'} ? 'page'">My requests</a></li>
+                    <li th:if="${nav.resident()}"><a class="primary" th:href="@{/my/requests/new}" th:attr="aria-current=${nav.current() == 'report'} ? 'page'">Report a problem</a></li>
                 </ul>
             </nav>
 
-            <details th:if="${nav.manager()}">
+            <details th:if="${nav.manager()}" th:attr="open=${nav.current().startsWith('manage-')} ? 'open'">
                 <summary>Manage the building</summary>
                 <ul>
-                    <li><a th:href="@{/manager/registry}">Manage registry</a></li>
-                    <li><a th:href="@{/manager/lists/doors}">Doors</a></li>
-                    <li><a th:href="@{/manager/lists/item-types}">Item types</a></li>
-                    <li><a th:href="@{/manager/lists/carriers}">Carriers</a></li>
-                    <li><a th:href="@{/manager/lists/categories}">Categories</a></li>
-                    <li><a th:href="@{/manager/accounts}">Accounts</a></li>
+                    <li><a th:href="@{/manager/overview}" th:attr="aria-current=${nav.current() == 'manage-overview'} ? 'page'">Overview</a></li>
+                    <li><a th:href="@{/manager/registry}" th:attr="aria-current=${nav.current() == 'manage-registry'} ? 'page'">Manage registry</a></li>
+                    <li><a th:href="@{/manager/lists/doors}" th:attr="aria-current=${nav.current() == 'manage-doors'} ? 'page'">Doors</a></li>
+                    <li><a th:href="@{/manager/lists/item-types}" th:attr="aria-current=${nav.current() == 'manage-item-types'} ? 'page'">Item types</a></li>
+                    <li><a th:href="@{/manager/lists/carriers}" th:attr="aria-current=${nav.current() == 'manage-carriers'} ? 'page'">Carriers</a></li>
+                    <li><a th:href="@{/manager/lists/categories}" th:attr="aria-current=${nav.current() == 'manage-categories'} ? 'page'">Categories</a></li>
+                    <li><a th:href="@{/manager/accounts}" th:attr="aria-current=${nav.current() == 'manage-accounts'} ? 'page'">Accounts</a></li>
                 </ul>
             </details>
         </div>

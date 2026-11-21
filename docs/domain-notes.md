@@ -3,7 +3,7 @@
 Started 2026-11-19. Tags: **[founder]** is the founder's own statement, **[inference]** is my reading, still to be confirmed with the founder.
 
 ## The incumbent software's screens
-Two screenshots of the incumbent software's screens were studied on 2026-11-19. At the founder's request (2026-11-20) the screenshots and the analysis of them are kept on the founder's computer only and are not part of this repository (the `research/` and `docs/reference/` folders are in `.gitignore`). The main lessons from them (a glanceable board, color by type, a wait time, closed items reachable on a phone) are reflected in the design notes below and in `docs/design-first-slice.md`.
+Two screenshots of the incumbent software's screens were studied on 2026-11-19. At the founder's request (2026-11-20) the screenshots and the analysis of them were deleted and are not part of this repository (the `research/` and `docs/reference/` folders stay in `.gitignore` as a safeguard). The main lessons from them (a glanceable board, color by type, a wait time, closed items reachable on a phone) are reflected in the design notes below and in `docs/design-first-slice.md`.
 
 ## What the founder told us (2026-11-19) [founder]
 
@@ -84,6 +84,7 @@ Two screenshots of the incumbent software's screens were studied on 2026-11-19. 
 - **Not a copy.** We take the lesson (color helps the eye find the right thing fast), not the incumbent's actual colors or layout; see the "reference, not copy" principle. The palette and tags are our own design (`docs/design-first-slice.md`).
 - **After the color-coded Desk (2026-11-20): "it looks good", but "it is currently hard to tell that there are multiple packages per apartment, it just looks like more and more symbols being thrown there".** The first version showed a small "x2" beside a tag and repeated the door beside every item. The count has to be unmistakable for someone glancing at it. I changed it to a large "3 items" pill per unit, one colored band per door (the door named once), and the number first in each tag ("2 Package"). The founder has not yet seen that version.
 - **To ask about the long-wait banner (built 2026-11-20):** how long does a package normally sit in your building, and when does it become a problem (a day, three days, a week)? I guessed 24 and 72 hours. Is it the same for food, medication or flowers (which may need to move faster)?
+- **To ask about the Overview (built 2026-11-20):** which numbers would a manager or board actually look at (I guessed what is waiting, how long, arrivals and hand-overs per day, how fast, open requests)? Is 14 days the right window? Should anyone besides the manager (a head of staff, a board member) see it? Did the founder's building ever need a report, and what was in it?
 - **Still to ask:** which colors the founder's building would pick for which item types and doors, whether "where it belongs" meant the storage door (what I built) or something else as well, and whether a long wait should stand out in color too.
 
 ## Still open (answers go here)

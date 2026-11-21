@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Overview - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Overview</h1>
+    <p class="muted">The numbers behind the desk. Nothing here names a resident.</p>
+
+    <h2>Right now</h2>
+    <ul class="stats">
+        <li class="stat">
+            <span class="stat-number" th:text="${overview.waiting().items()}">12</span>
+            <span class="stat-label"><span th:text="${overview.waiting().items() == 1} ? 'item is' : 'items are'">items are</span>
+                waiting, in <span th:text="${overview.waiting().units()}">5</span>
+                <span th:text="${overview.waiting().units() == 1} ? 'unit' : 'units'">units</span></span>
+        </li>
+        <li class="stat">
+            <span class="stat-number" th:if="${overview.waiting().oldest() != null}"
+                  th:text="${@display.since(overview.waiting().oldest())}">2 days 4 h</span>
+            <span class="stat-number" th:if="${overview.waiting().oldest() == null}">None</span>
+            <span class="stat-label">longest wait</span>
+        </li>
+        <li class="stat" th:classappend="${unitsWithLongWait > 0} ? 'stat-warn'">
+            <span class="stat-number" th:text="${unitsWithLongWait}">3</span>
+            <span class="stat-label"><span th:text="${unitsWithLongWait == 1} ? 'unit has' : 'units have'">units have</span> a long wait
+                (<span th:text="${unitsWithVeryLongWait}">1</span> very long)</span>
+        </li>
+    </ul>
+
+    <p th:if="${queuedNotices > 0 or failedNotices > 0}" role="alert">
+        <span th:if="${failedNotices > 0}"><strong th:text="${failedNotices}">1</strong> resident
+            <span th:text="${failedNotices == 1} ? 'notice' : 'notices'">notices</span> failed to send.</span>
+        <span th:if="${queuedNotices > 0}"><strong th:text="${queuedNotices}">3</strong>
+            <span th:text="${queuedNotices == 1} ? 'notice is' : 'notices are'">notices are</span> waiting to be sent.</span>
+        <a th:href="@{/desk}">Open the Desk</a>
+    </p>
+
+    <h2>Where it is waiting</h2>
+    <p th:if="${overview.waiting().items() == 0}">Nothing is waiting.</p>
+    <div th:unless="${overview.waiting().items() == 0}">
+        <p class="muted">By door</p>
+        <ul class="tags">
+            <li th:each="d : ${overview.byDoor()}">
+                <span th:replace="~{fragments/tags :: where(${d.name()}, ${d.color()})}"></span>
+                <strong th:text="${d.count()}">3</strong>
+            </li>
+        </ul>
+        <p class="muted">By kind of item</p>
+        <ul class="tags">
+            <li th:each="t : ${overview.byType()}">
+                <span th:replace="~{fragments/tags :: what(${t.name()}, ${t.color()}, ${t.count()})}"></span>
+            </li>
+        </ul>
+    </div>
+
+    <h2>The last <span th:text="${overview.days().size()}">14</span> days</h2>
+    <table>
+        <thead>
+            <tr><th>Day</th><th>Arrived</th><th>Handed over</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="d : ${overview.days()}">
+                <td class="nowrap" th:text="${d.label()}">Today</td>
+                <td><span th:text="${d.received()}">4</span>
+                    <meter th:value="${d.received()}" min="0" th:max="${overview.busiestDay()}"
+                           th:attr="aria-label='Arrived on ' + ${d.label()}"></meter></td>
+                <td><span th:text="${d.handedOver()}">3</span>
+                    <meter th:value="${d.handedOver()}" min="0" th:max="${overview.busiestDay()}"
+                           th:attr="aria-label='Handed over on ' + ${d.label()}"></meter></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>How fast items were handed over</h2>
+    <p th:if="${overview.speed().handedOver() == 0}">Nothing was handed over in these days.</p>
+    <div th:unless="${overview.speed().handedOver() == 0}">
+        <ul class="stats">
+            <li class="stat">
+                <span class="stat-number" th:text="${overview.speed().handedOver()}">20</span>
+                <span class="stat-label">handed over</span>
+            </li>
+            <li class="stat">
+                <span class="stat-number" th:text="${@display.describe(overview.speed().median())}">3 h</span>
+                <span class="stat-label">typical wait (the middle one)</span>
+            </li>
+            <li class="stat">
+                <span class="stat-number" th:text="${overview.speed().withinADayPercent()} + '%'">90%</span>
+                <span class="stat-label">handed over within a day</span>
+            </li>
+        </ul>
+        <p class="muted">The average wait was <span th:text="${@display.describe(overview.speed().average())}">5 h</span>
+            and the longest was <span th:text="${@display.describe(overview.speed().longest())}">3 days</span>.</p>
+    </div>
+
+    <h2>Open maintenance requests</h2>
+    <p th:if="${overview.openRequests().isEmpty()}">None are open.</p>
+    <table th:unless="${overview.openRequests().isEmpty()}">
+        <thead>
+            <tr><th>How urgent</th><th>Open</th><th>Oldest filed</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="r : ${overview.openRequests()}">
+                <td><span class="badge" th:classappend="'urgency-' + ${r.urgency().name().toLowerCase()}"
+                          th:text="${r.urgency().label()}">Urgent</span></td>
+                <td th:text="${r.count()}">2</td>
+                <td class="nowrap" th:text="${@display.since(r.oldest())}">1 day</td>
+            </tr>
+        </tbody>
+    </table>
+    <p><a th:href="@{/maintenance}">Open the maintenance list</a></p>
+</body>
+</html>
