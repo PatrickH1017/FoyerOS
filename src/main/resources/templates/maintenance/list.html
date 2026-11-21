@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Maintenance - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Maintenance requests</h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <p><a class="button" th:href="@{/maintenance/new}">Enter a request</a></p>
+
+    <form class="filters" th:action="@{/maintenance}" method="get">
+        <label>Show
+            <select name="status">
+                <option value="open" th:selected="${status == 'open'}">Open (new and in progress)</option>
+                <option value="all" th:selected="${status == 'all'}">All</option>
+                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label()}"
+                        th:selected="${status == s.name()}">New</option>
+            </select>
+        </label>
+        <label>Urgency
+            <select name="urgency">
+                <option value="">Any</option>
+                <option th:each="u : ${urgencies}" th:value="${u.name()}" th:text="${u.label()}"
+                        th:selected="${urgency == u.name()}">Normal</option>
+            </select>
+        </label>
+        <label>Assigned
+            <select name="assigned">
+                <option value="">Anyone</option>
+                <option value="me" th:selected="${assigned == 'me'}">To me</option>
+            </select>
+        </label>
+        <label>Search <input type="search" name="q" th:value="${q}" maxlength="100"></label>
+        <button type="submit">Show</button>
+    </form>
+
+    <p th:if="${requests.isEmpty()}">No requests match.</p>
+    <table th:unless="${requests.isEmpty()}">
+        <thead><tr><th>Problem</th><th>Urgency and status</th><th>Waiting</th></tr></thead>
+        <tbody>
+            <tr th:each="r : ${requests}">
+                <td>
+                    <a th:href="@{/maintenance/{id}(id=${r.id()})}" th:text="${r.title()}">Leaking tap</a><br>
+                    <span th:text="${r.location()}">Unit 5D</span>,
+                    <span th:text="${r.categoryName()}">Plumbing</span>
+                </td>
+                <td>
+                    <span class="badge" th:classappend="'urgency-' + ${r.urgency().name().toLowerCase()}" th:text="${r.urgency().label()}">Normal</span>
+                    <span class="badge" th:classappend="'status-' + ${r.status().name().toLowerCase()}" th:text="${r.status().label()}">New</span>
+                    <span th:if="${r.assignedToName() != null}"><br>
+                        <span th:text="${r.assignedToName()}">Hank</span></span>
+                </td>
+                <td class="nowrap" th:text="${@display.since(r.createdAt())}">2 h</td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${requests.size() >= 200}">Showing the first 200. Narrow the search to see others.</p>
+</body>
+</html>

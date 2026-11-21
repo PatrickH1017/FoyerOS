@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Edit resident - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Edit resident</h1>
+
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <form th:action="@{/manager/residents/{id}(id=${resident.id()})}" method="post">
+        <p><label>Full name
+            <input name="fullName" required maxlength="200" th:value="${resident.fullName()}">
+        </label></p>
+        <p><label>Email
+            <input type="email" name="email" maxlength="254" th:value="${resident.email()}">
+        </label></p>
+        <p><label>Phone
+            <input type="tel" name="phone" maxlength="40" th:value="${resident.phone()}">
+        </label></p>
+        <p><label>Delivery notices
+            <select name="noticeChoice">
+                <option value="EMAIL" th:selected="${resident.noticeChoice().name() == 'EMAIL'}">By email</option>
+                <option value="NONE" th:selected="${resident.noticeChoice().name() == 'NONE'}">No notices</option>
+            </select>
+        </label></p>
+        <p><button type="submit">Save</button></p>
+    </form>
+
+    <p><a th:href="@{/manager/units/{id}(id=${resident.unitId()})}">Back to the unit</a></p>
+</body>
+</html>

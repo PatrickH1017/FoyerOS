@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>History - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>History</h1>
+    <p>Every delivery, handed over or not. Search by unit, resident name, tracking code or note.</p>
+
+    <form class="filters" th:action="@{/history}" method="get">
+        <label>Search
+            <input type="search" name="q" th:value="${q}">
+        </label>
+        <label>Status
+            <select name="status">
+                <option value="">Any</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
+                        th:selected="${status != null and status == s}">OPEN</option>
+            </select>
+        </label>
+        <label>From <input type="date" name="from" th:value="${from}"></label>
+        <label>To <input type="date" name="to" th:value="${to}"></label>
+        <button type="submit">Search</button>
+    </form>
+
+    <p th:if="${rows.isEmpty()}">No deliveries match.</p>
+    <p th:unless="${rows.isEmpty()}">Showing the newest <span th:text="${rows.size()}">1</span> matches (200 at most).</p>
+    <table th:unless="${rows.isEmpty()}">
+        <!-- Three narrow columns, so the list fits on a phone without sideways scrolling. -->
+        <thead>
+            <tr><th>Unit</th><th>What</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="d : ${rows}">
+                <td>
+                    <strong class="unit" th:text="${d.unitLabel()}">5D</strong><br>
+                    <span th:text="${@display.time(d.receivedAt(), nav.zone())}">Nov 20, 3:41 PM</span><br>
+                    <a th:href="@{/deliveries/{id}(id=${d.id()})}">Details</a>
+                </td>
+                <td>
+                    <span th:replace="~{fragments/tags :: what(${d.itemTypeName()}, ${d.itemTypeColor()}, null)}"></span>
+                    <span th:replace="~{fragments/tags :: where(${d.areaName()}, ${d.areaColor()})}"></span>
+                    <span th:if="${d.carrierName() != null}"><br><span th:text="${d.carrierName()}">UPS</span></span>
+                    <span th:if="${d.trackingCode() != null}"><br><span class="code" th:text="${d.trackingCode()}">1Z999</span></span>
+                </td>
+                <td>
+                    <span class="badge" th:classappend="'status-' + ${d.status().name().toLowerCase()}" th:text="${d.status()}">OPEN</span>
+                    <span th:if="${d.closedAt() != null}">
+                        <br>to <strong th:text="${d.pickedUpName()}">Jane Smith</strong>
+                        <br><span th:text="${@display.time(d.closedAt(), nav.zone())}">Nov 20, 4:10 PM</span>
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

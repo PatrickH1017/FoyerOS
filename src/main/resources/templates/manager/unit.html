@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Unit - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Unit <span th:text="${detail.unit().label()}">5D</span></h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <p th:unless="${detail.unit().active()}">This unit is inactive.</p>
+    <form th:if="${detail.unit().active()}"
+          th:action="@{/manager/units/{id}/deactivate(id=${detail.unit().id()})}" method="post">
+        <button type="submit">Deactivate unit</button>
+    </form>
+    <form th:unless="${detail.unit().active()}"
+          th:action="@{/manager/units/{id}/reactivate(id=${detail.unit().id()})}" method="post">
+        <button type="submit">Reactivate unit</button>
+    </form>
+
+    <h2>Residents</h2>
+    <p th:if="${detail.residents().isEmpty()}">No residents yet.</p>
+    <table th:unless="${detail.residents().isEmpty()}">
+        <thead>
+            <tr><th>Name</th><th>Email</th><th>Phone</th><th>Notices</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="r : ${detail.residents()}">
+                <td th:text="${r.fullName()}">Name</td>
+                <td class="code" th:text="${r.email()}">email</td>
+                <td th:text="${r.phone()}">phone</td>
+                <td th:text="${r.noticeChoice()}">EMAIL</td>
+                <td th:text="${r.active()} ? 'Active' : 'Inactive'">Active</td>
+                <td>
+                    <a th:href="@{/manager/residents/{id}/edit(id=${r.id()})}">Edit</a>
+                    <form th:if="${r.active()}"
+                          th:action="@{/manager/residents/{id}/deactivate(id=${r.id()})}" method="post">
+                        <button type="submit">Deactivate</button>
+                    </form>
+                    <form th:unless="${r.active()}"
+                          th:action="@{/manager/residents/{id}/reactivate(id=${r.id()})}" method="post">
+                        <button type="submit">Reactivate</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${detail.unit().active()}">
+        <h2>Add a resident</h2>
+        <form th:action="@{/manager/units/{id}/residents(id=${detail.unit().id()})}" method="post">
+            <p><label>Full name
+                <input name="fullName" required maxlength="200"
+                       th:value="${form != null} ? ${form.fullName()} : ''">
+            </label></p>
+            <p><label>Email
+                <input type="email" name="email" maxlength="254"
+                       th:value="${form != null} ? ${form.email()} : ''">
+            </label></p>
+            <p><label>Phone
+                <input type="tel" name="phone" maxlength="40"
+                       th:value="${form != null} ? ${form.phone()} : ''">
+            </label></p>
+            <p><label>Delivery notices
+                <select name="noticeChoice">
+                    <option value="EMAIL" th:selected="${form == null or form.noticeChoice() != 'NONE'}">By email</option>
+                    <option value="NONE" th:selected="${form != null and form.noticeChoice() == 'NONE'}">No notices</option>
+                </select>
+            </label></p>
+            <p><button type="submit">Add resident</button></p>
+        </form>
+    </div>
+
+    <p><a th:href="@{/manager/registry}">Back to the registry</a></p>
+</body>
+</html>

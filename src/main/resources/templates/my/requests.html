@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>My requests - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>My requests</h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <p>These are the requests for your unit that were made since your account was set up.</p>
+
+    <p th:if="${requests.isEmpty()}">You have no requests.</p>
+    <table th:unless="${requests.isEmpty()}">
+        <thead><tr><th>Problem</th><th>Status</th><th>Sent</th></tr></thead>
+        <tbody>
+            <tr th:each="r : ${requests}">
+                <td>
+                    <a th:href="@{/my/requests/{id}(id=${r.id()})}" th:text="${r.title()}">Leaking tap</a><br>
+                    <span th:text="${r.categoryName()}">Plumbing</span>
+                </td>
+                <td><span class="badge" th:classappend="'status-' + ${r.status().name().toLowerCase()}" th:text="${r.status().label()}">New</span></td>
+                <td th:text="${@display.time(r.createdAt(), nav.zone())}">Nov 20, 3:41 PM</td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

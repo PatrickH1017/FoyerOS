@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Desk - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Desk</h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <!-- Notices are never lost silently: anything that has not been sent is shown here. -->
+    <p th:if="${failedNotices > 0}" role="alert">
+        <strong th:text="${failedNotices}">1</strong>
+        <span th:text="${failedNotices == 1} ? 'resident notice' : 'resident notices'">resident notices</span>
+        failed to send. Those residents have not been told.
+    </p>
+    <p th:if="${queuedNotices > 0 and sendingEnabled}">
+        <span th:text="${queuedNotices}">3</span>
+        <span th:text="${queuedNotices == 1} ? 'notice is' : 'notices are'">notices are</span> waiting to be sent.
+    </p>
+    <p th:if="${queuedNotices > 0 and !sendingEnabled}" role="alert">
+        <strong th:text="${queuedNotices}">3</strong>
+        <span th:text="${queuedNotices == 1} ? 'notice is' : 'notices are'">notices are</span>
+        queued, but email sending is not set up yet, so residents have not been told.
+    </p>
+
+    <form class="filters" th:action="@{/desk}" method="get">
+        <label>Search unit or name
+            <input type="search" name="q" th:value="${q}">
+        </label>
+        <label>Door
+            <select name="door">
+                <option value="">All doors</option>
+                <option th:each="d : ${doors}" th:value="${d.id()}" th:text="${d.name()}"
+                        th:selected="${door != null and door == d.id()}">Front door</option>
+            </select>
+        </label>
+        <label>What
+            <select name="type">
+                <option value="">All types</option>
+                <option th:each="t : ${itemTypes}" th:value="${t.id()}" th:text="${t.name()}"
+                        th:selected="${type != null and type == t.id()}">Package</option>
+            </select>
+        </label>
+        <button type="submit">Filter</button>
+    </form>
+
+    <p th:if="${rows.isEmpty()}">Nothing is waiting.</p>
+
+    <!-- One card per unit with something waiting, the longest wait first. The card says how many items are
+         waiting in all (the dark "3 items" pill). Below, there is one colored band for each door, and in it a tag
+         for each kind of item with its own count in front: "2 Package". The door is printed once per band, not
+         beside every item, so several items read as a short list rather than a pile of tags. A card whose oldest
+         item has waited too long also gets a banner across the top ("Long wait", "Very long wait"), in words as
+         well as color. The doors and item types appear in the manager's list order on every card. -->
+    <ul class="desk-list" th:unless="${rows.isEmpty()}">
+        <li class="desk-card" th:each="row : ${rows}" th:with="level=${@waitCue.level(row.oldestReceivedAt())}"
+            th:classappend="${level.css() != 'normal'} ? ('is-' + ${level.css()})">
+            <div class="desk-flag" th:if="${level.css() != 'normal'}" th:text="${level.label()}">Long wait</div>
+            <div class="desk-unit">
+                <span class="desk-unit-label" th:text="${row.unitLabel()}">5D</span>
+                <span class="desk-count"><span class="desk-count-number" th:text="${row.openCount()}">3</span>
+                    <span th:text="${row.openCount() == 1} ? 'item' : 'items'">items</span></span>
+                <span class="desk-wait"><span class="muted">Waiting</span> <span class="nowrap"
+                        th:text="${@display.since(row.oldestReceivedAt())}">3 h</span></span>
+            </div>
+            <div class="desk-main">
+                <p class="desk-names">
+                    <span th:each="name, status : ${row.residentNames()}"><span
+                            th:text="${name}">Name</span><span th:unless="${status.last}">, </span></span>
+                    <span class="muted" th:if="${row.residentNames().isEmpty()}">(no residents listed)</span>
+                </p>
+                <ul class="doors">
+                    <li class="door-row" th:each="door : ${row.doors()}" th:classappend="'tag-' + ${door.areaColor().toLowerCase()}">
+                        <span th:replace="~{fragments/tags :: where(${door.areaName()}, ${door.areaColor()})}"></span>
+                        <ul class="tags">
+                            <li th:each="item : ${door.items()}">
+                                <span th:replace="~{fragments/tags :: what(${item.itemTypeName()}, ${item.itemTypeColor()}, ${item.itemCount()})}"></span>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <a class="button desk-action" th:href="@{/deliveries/unit/{id}(id=${row.unitId()})}"
+               th:aria-label="'Hand over to unit ' + ${row.unitLabel()}">Hand over</a>
+        </li>
+    </ul>
+</body>
+</html>

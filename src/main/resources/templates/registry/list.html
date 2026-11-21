@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Registry - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Registry</h1>
+
+    <form class="filters" th:action="@{/registry}" method="get">
+        <label>Search unit or name
+            <input type="search" name="q" th:value="${q}">
+        </label>
+        <button type="submit">Search</button>
+    </form>
+
+    <p th:if="${units.isEmpty()}">No units found.</p>
+    <table th:unless="${units.isEmpty()}">
+        <thead>
+            <tr><th>Unit</th><th>Residents</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="entry : ${units}">
+                <td th:text="${entry.unitLabel()}">5D</td>
+                <td>
+                    <span th:each="name, status : ${entry.residentNames()}">
+                        <span th:text="${name}">Name</span><span th:unless="${status.last}">, </span>
+                    </span>
+                    <span th:if="${entry.residentNames().isEmpty()}">(no residents listed)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>My request - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1 th:text="${detail.request().title()}">Leaking tap</h1>
+    <p><a th:href="@{/my/requests}">Back to my requests</a></p>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <table>
+        <tr><th>Status</th><td><span class="badge" th:classappend="'status-' + ${detail.request().status().name().toLowerCase()}" th:text="${detail.request().status().label()}">New</span></td></tr>
+        <tr><th>Kind</th><td th:text="${detail.request().categoryName()}">Plumbing</td></tr>
+        <tr><th>Urgency</th><td><span class="badge" th:classappend="'urgency-' + ${detail.request().urgency().name().toLowerCase()}" th:text="${detail.request().urgency().label()}">Normal</span></td></tr>
+        <tr><th>Sent</th><td th:text="${@display.time(detail.request().createdAt(), nav.zone())}">Nov 20, 3:41 PM</td></tr>
+        <tr th:if="${detail.request().completedAt() != null}"><th>Finished</th>
+            <td th:text="${@display.time(detail.request().completedAt(), nav.zone())}">Nov 20, 5:00 PM</td></tr>
+        <tr th:if="${detail.request().description() != null}"><th>Details</th>
+            <td th:text="${detail.request().description()}">details</td></tr>
+        <tr><th>OK to enter if nobody is home</th>
+            <td th:text="${detail.request().okToEnter() ? 'Yes' : 'No'}">No</td></tr>
+    </table>
+
+    <h2>What has happened</h2>
+    <table>
+        <thead><tr><th>When</th><th>What</th></tr></thead>
+        <tbody>
+            <tr th:each="e : ${detail.events()}">
+                <td th:text="${@display.time(e.at(), nav.zone())}">Nov 20, 3:41 PM</td>
+                <td>
+                    <span th:if="${e.type().name() == 'COMMENT'}">
+                        <strong th:text="${e.userName()}">Name</strong>:</span>
+                    <span th:text="${e.details()}">details</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${detail.request().status().name() != 'CANCELLED'}">
+        <h2>Add a note</h2>
+        <form th:action="@{/my/requests/{id}/comment(id=${detail.request().id()})}" method="post">
+            <p><label>Note
+                <textarea name="text" rows="3" cols="40" maxlength="1000" required></textarea>
+            </label></p>
+            <p><button type="submit">Add note</button></p>
+        </form>
+    </div>
+
+    <form th:if="${detail.canCancel()}" th:action="@{/my/requests/{id}/cancel(id=${detail.request().id()})}" method="post">
+        <h2>Cancel</h2>
+        <p>You can cancel until work starts.</p>
+        <button type="submit">Cancel this request</button>
+    </form>
+</body>
+</html>

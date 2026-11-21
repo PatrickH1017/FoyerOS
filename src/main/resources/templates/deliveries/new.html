@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Log a delivery - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Log a delivery</h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${message != null and lastUnit != null}">
+        <a th:href="@{/deliveries/new(unit=${lastUnit})}">Log another for this unit</a>
+    </p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <!-- Step 1: which unit? -->
+    <div th:if="${step == 'search'}">
+        <form class="filters" th:action="@{/deliveries/new}" method="get">
+            <label>Unit (for example 5D)
+                <input type="search" name="q" th:value="${q}" required autofocus>
+            </label>
+            <button type="submit">Next</button>
+        </form>
+        <div th:if="${matches != null}">
+            <p th:if="${matches.isEmpty()}">No unit matches that.</p>
+            <ul th:unless="${matches.isEmpty()}">
+                <li th:each="match : ${matches}">
+                    <a th:href="@{/deliveries/new(unit=${match.unitLabel()})}" th:text="${match.unitLabel()}">5D</a>
+                    -
+                    <span th:each="name, status : ${match.residentNames()}">
+                        <span th:text="${name}">Name</span><span th:unless="${status.last}">, </span>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Step 2: the details, with who lives there shown first so a wrong unit is easy to notice. -->
+    <div th:if="${step == 'details'}">
+        <h2>Unit <span th:text="${unitLabel}">5D</span></h2>
+        <p>Residents:
+            <span th:each="name, status : ${residentNames}">
+                <strong th:text="${name}">Name</strong><span th:unless="${status.last}">, </span>
+            </span>
+            <span th:if="${residentNames.isEmpty()}">none listed. Nobody will be told about this delivery.</span>
+        </p>
+        <p><a th:href="@{/deliveries/new}">Wrong unit? Start again</a></p>
+
+        <p th:if="${doors.isEmpty()}" role="alert">No doors are set up yet. Ask a manager to add one.</p>
+        <form th:unless="${doors.isEmpty()}" th:action="@{/deliveries}" method="post">
+            <input type="hidden" name="unit" th:value="${unitLabel}">
+            <input type="hidden" name="formToken" th:value="${formToken}">
+
+            <!-- Big colored buttons instead of drop-down lists: one tap each, and the colors are the same ones staff
+                 will see on the Desk. They are ordinary radio buttons underneath, so the form works the same. -->
+            <fieldset class="choices">
+                <legend>Door</legend>
+                <label class="choice" th:each="d : ${doors}" th:classappend="'tag-' + ${d.color().toLowerCase()}">
+                    <input type="radio" name="areaId" th:value="${d.id()}" required
+                           th:checked="${defaultDoor != null and defaultDoor == d.id()}">
+                    <span th:text="${d.name()}">Front door</span>
+                </label>
+            </fieldset>
+            <fieldset class="choices">
+                <legend>What was delivered</legend>
+                <label class="choice" th:each="t : ${itemTypes}" th:classappend="'tag-' + ${t.color().toLowerCase()}">
+                    <input type="radio" name="itemTypeId" th:value="${t.id()}" required>
+                    <span th:text="${t.name()}">Package</span>
+                </label>
+            </fieldset>
+            <p><label>Carrier
+                <select name="carrierId">
+                    <option value="">None</option>
+                    <option th:each="c : ${carriers}" th:value="${c.id()}" th:text="${c.name()}">UPS</option>
+                </select>
+            </label></p>
+            <p><label>Tracking code (optional)
+                <input name="trackingCode" maxlength="64" autocomplete="off">
+            </label></p>
+            <p><label>Note (optional)
+                <input name="note" maxlength="200">
+            </label></p>
+            <p><button type="submit">Save</button></p>
+        </form>
+    </div>
+</body>
+</html>

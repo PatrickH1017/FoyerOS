@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Request - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1 th:text="${detail.request().title()}">Leaking tap</h1>
+    <p><a th:href="@{/maintenance}">Back to the list</a></p>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <table>
+        <tr><th>Where</th><td th:text="${detail.request().location()}">Unit 5D</td></tr>
+        <tr><th>Kind</th><td th:text="${detail.request().categoryName()}">Plumbing</td></tr>
+        <tr><th>Urgency</th><td><span class="badge" th:classappend="'urgency-' + ${detail.request().urgency().name().toLowerCase()}" th:text="${detail.request().urgency().label()}">Normal</span></td></tr>
+        <tr><th>Status</th><td><span class="badge" th:classappend="'status-' + ${detail.request().status().name().toLowerCase()}" th:text="${detail.request().status().label()}">New</span></td></tr>
+        <tr><th>Assigned to</th>
+            <td><span th:if="${detail.request().assignedToName() != null}" th:text="${detail.request().assignedToName()}">Hank</span>
+                <span th:if="${detail.request().assignedToName() == null}">Nobody yet</span></td></tr>
+        <tr><th>Entered</th>
+            <td><span th:text="${@display.time(detail.request().createdAt(), nav.zone())}">Nov 20, 3:41 PM</span>
+                by <span th:text="${detail.request().createdByName()}">Sid Staff</span>
+                <span th:if="${detail.request().requestedByName() != null}">
+                    for <span th:text="${detail.request().requestedByName()}">Jane Smith</span></span></td></tr>
+        <tr th:if="${detail.request().completedAt() != null}"><th>Finished</th>
+            <td th:text="${@display.time(detail.request().completedAt(), nav.zone())}">Nov 20, 5:00 PM</td></tr>
+        <tr><th>OK to enter if nobody is home</th>
+            <td th:text="${detail.request().okToEnter() ? 'Yes' : 'No'}">No</td></tr>
+        <tr th:if="${detail.request().description() != null}"><th>Details</th>
+            <td th:text="${detail.request().description()}">details</td></tr>
+    </table>
+
+    <h2>History</h2>
+    <table>
+        <thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead>
+        <tbody>
+            <tr th:each="e : ${detail.events()}">
+                <td th:text="${@display.time(e.at(), nav.zone())}">Nov 20, 3:41 PM</td>
+                <td th:text="${e.userName()}">Sid Staff</td>
+                <td>
+                    <strong th:if="${e.type().name() == 'COMMENT'}">Note:</strong>
+                    <span th:text="${e.details()}">details</span>
+                    <em th:if="${e.type().name() == 'COMMENT' and !e.residentVisible()}">(internal, the resident cannot see it)</em>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Add a note</h2>
+    <form th:action="@{/maintenance/{id}/comment(id=${detail.request().id()})}" method="post">
+        <p><label>Note
+            <textarea name="text" rows="3" cols="40" maxlength="1000" required></textarea>
+        </label></p>
+        <p th:if="${detail.request().unitId() != null}"><label>
+            <input type="checkbox" name="visibleToResident" value="true"> Show this note to the resident</label></p>
+        <p><button type="submit">Add note</button></p>
+    </form>
+
+    <div th:unless="${detail.nextStatuses().isEmpty()}">
+        <h2>Change status</h2>
+        <form th:each="s : ${detail.nextStatuses()}"
+              th:action="@{/maintenance/{id}/status(id=${detail.request().id()})}" method="post">
+            <input type="hidden" name="status" th:value="${s.name()}">
+            <button type="submit" th:text="${'Change to ' + s.label()}">Change to In progress</button>
+        </form>
+    </div>
+
+    <div th:if="${detail.canAssign() and detail.request().status().isOpen()}">
+        <h2>Assign</h2>
+        <form th:action="@{/maintenance/{id}/assign(id=${detail.request().id()})}" method="post">
+            <label>Assigned to
+                <select name="assignee">
+                    <option value="">Nobody</option>
+                    <option th:each="a : ${detail.assignees()}" th:value="${a.id()}" th:text="${a.name()}"
+                            th:selected="${a.id() == detail.request().assignedToId()}">Hank</option>
+                </select>
+            </label>
+            <button type="submit">Save</button>
+        </form>
+    </div>
+</body>
+</html>

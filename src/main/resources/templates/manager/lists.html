@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Lists - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1 th:text="${kind.title()}">Doors</h1>
+    <p>Staff choose from the active entries when they log a delivery. Nothing is ever deleted: a deactivated
+       entry stays on old deliveries but can no longer be chosen.</p>
+    <p>Staff see the entries in the order shown here, so put the ones used most at the top. New ones go at the
+       bottom; use <strong>Move up</strong> and <strong>Move down</strong> to change the order.</p>
+    <p th:if="${kind.hasColor()}">Each one has a color, shown on the Desk so staff can tell at a glance what is waiting
+       and where. A new one is given a color nobody is using yet; change it here if you like.</p>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <h2>Add</h2>
+    <form th:action="@{/manager/lists/{slug}(slug=${kind.slug()})}" method="post">
+        <label>Name
+            <input name="name" required maxlength="60">
+        </label>
+        <button type="submit">Add</button>
+    </form>
+
+    <h2>Current entries</h2>
+    <p th:if="${items.isEmpty()}">Nothing here yet.</p>
+    <table th:unless="${items.isEmpty()}">
+        <thead>
+            <tr><th>Order and name</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="item, place : ${items}">
+                <td>
+                    <!-- The number is this entry's place in the order staff see. -->
+                    <span class="order" th:text="${place.count}">1</span>
+                    <!-- Doors and item types show their name as the colored tag staff will see on the Desk. -->
+                    <span class="tag" th:if="${kind.hasColor()}" th:classappend="'tag-' + ${item.color().toLowerCase()}"
+                          th:text="${item.name()}">Front door</span>
+                    <span th:unless="${kind.hasColor()}" th:text="${item.name()}">Name</span>
+                </td>
+                <td th:text="${item.active()} ? 'Active' : 'Inactive'">Active</td>
+                <td>
+                    <form th:unless="${place.first}"
+                          th:action="@{/manager/lists/{slug}/{id}/move(slug=${kind.slug()},id=${item.id()})}" method="post">
+                        <button type="submit" name="direction" value="up"
+                                th:aria-label="'Move ' + ${item.name()} + ' up'">Move up</button>
+                    </form>
+                    <form th:unless="${place.last}"
+                          th:action="@{/manager/lists/{slug}/{id}/move(slug=${kind.slug()},id=${item.id()})}" method="post">
+                        <button type="submit" name="direction" value="down"
+                              th:aria-label="'Move ' + ${item.name()} + ' down'">Move down</button>
+                    </form>
+                    <form th:action="@{/manager/lists/{slug}/{id}/rename(slug=${kind.slug()},id=${item.id()})}" method="post">
+                        <input name="name" required maxlength="60" th:value="${item.name()}" aria-label="New name">
+                        <button type="submit">Rename</button>
+                    </form>
+                    <form th:if="${kind.hasColor()}"
+                          th:action="@{/manager/lists/{slug}/{id}/color(slug=${kind.slug()},id=${item.id()})}" method="post">
+                        <select name="color" aria-label="Color">
+                            <option th:each="c : ${palette}" th:value="${c.value()}" th:text="${c.label()}"
+                                    th:selected="${c.value() == item.color()}">Blue</option>
+                        </select>
+                        <button type="submit">Change color</button>
+                    </form>
+                    <form th:if="${item.active()}"
+                          th:action="@{/manager/lists/{slug}/{id}/deactivate(slug=${kind.slug()},id=${item.id()})}" method="post">
+                        <button type="submit">Deactivate</button>
+                    </form>
+                    <form th:unless="${item.active()}"
+                          th:action="@{/manager/lists/{slug}/{id}/reactivate(slug=${kind.slug()},id=${item.id()})}" method="post">
+                        <button type="submit">Reactivate</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

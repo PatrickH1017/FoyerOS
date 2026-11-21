@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Report a problem - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Report a problem</h1>
+
+    <p role="alert"><strong>In an emergency</strong> (a flood, a fire, a gas smell, or anyone in danger) do not use
+        this page. Call 911, or phone the front desk right now.</p>
+
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <p th:if="${categories.isEmpty()}" role="alert">Requests are not set up yet. Please phone the front desk.</p>
+    <form th:unless="${categories.isEmpty()}" th:action="@{/my/requests}" method="post">
+        <input type="hidden" name="formToken" th:value="${formToken}">
+
+        <p><label>Kind of problem
+            <select name="categoryId" required>
+                <option value="">Choose</option>
+                <option th:each="c : ${categories}" th:value="${c.id()}" th:text="${c.name()}"
+                        th:selected="${c.id().toString() == form.categoryId()}">Plumbing</option>
+            </select>
+        </label></p>
+        <p><label>How urgent
+            <select name="urgency" required>
+                <option value="">Choose</option>
+                <option th:each="u : ${urgencies}" th:value="${u.name()}" th:text="${u.label()}"
+                        th:selected="${u.name() == form.urgency()}">Normal</option>
+            </select>
+        </label></p>
+        <p><label>The problem in a few words
+            <input name="title" required maxlength="100" th:value="${form.title()}">
+        </label></p>
+        <p><label>Details (optional)
+            <textarea name="description" rows="4" cols="40" maxlength="2000" th:text="${form.description()}"></textarea>
+        </label></p>
+        <p><label><input type="checkbox" name="okToEnter" value="true" th:checked="${form.okToEnter()}">
+            It is OK to come in if nobody is home</label></p>
+        <p><button type="submit">Send request</button></p>
+    </form>
+</body>
+</html>

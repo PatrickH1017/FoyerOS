@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- Colored tags for what a delivery is and where it is. The color comes from the manager's choice for that
+         item type or door; the name is always printed as well, so color is never the only signal. count is
+         optional: when given, the number is shown first in a small circle ("2 Package"), so a quick glance counts
+         the items. Pass null to show the name alone. -->
+    <span th:fragment="what(name, color, count)" class="tag" th:classappend="'tag-' + ${color.toLowerCase()}"><span
+            class="num" th:if="${count != null}" th:text="${count}">2</span><span
+            th:text="${name}">Package</span></span>
+
+    <span th:fragment="where(name, color)" class="where" th:classappend="'tag-' + ${color.toLowerCase()}"
+          th:text="${name}">Front door</span>
+</body>
+</html>

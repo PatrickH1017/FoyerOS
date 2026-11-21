@@ -1,0 +1,736 @@
+/*
+ * FoyerOS: the one stylesheet for every page.
+ *
+ * Why one file with no styles written inside the pages: the site's security policy only lets the browser
+ * load styles from this site, so a style written inside a page would be ignored. A test checks that no
+ * page does that.
+ *
+ * Design goals, in order: readable on a phone held in one hand, big enough to tap without mistakes, plain
+ * and calm so a message that matters (an error, an emergency) stands out. Colours are tokens at the top, so
+ * changing the look later means changing this block. Light and dark follow the device's setting.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --text: #1a1f27;
+  --muted: #566170;
+  --line: #d3d9e1;
+  --field: #7a8696;          /* the border of a text box: it needs more contrast than a divider line */
+  --link: #1a5a94;
+  --primary: #1f5f99;
+  --primary-hover: #184d7e;
+  --on-primary: #ffffff;
+  --focus: #d97a00;
+
+  --danger-bg: #fdecec;  --danger-line: #e2a0a0;  --danger-text: #8a1c1c;  --danger-solid: #b3261e;
+  --warn-bg: #fff6e0;    --warn-line: #e3c26a;    --warn-text: #6b4a00;    --warn-solid: #a35200;
+  --ok-bg: #e8f5ec;      --ok-line: #9ccdab;      --ok-text: #1d5a31;      --ok-solid: #1d6b38;
+  --on-solid: #ffffff;
+
+  --radius: 0.6rem;
+  --page: 60rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161c;
+    --surface: #1b212a;
+    --surface-2: #232b36;
+    --text: #e8ebf0;
+    --muted: #a2adbb;
+    --line: #36404e;
+    --field: #7f8b9b;
+    --link: #8cc1f4;
+    --primary: #6fb0ee;
+    --primary-hover: #8cc1f4;
+    --on-primary: #0a1624;
+    --focus: #ffbf47;
+
+    --danger-bg: #3b1d20;  --danger-line: #7c3d42;  --danger-text: #ffb8b8;  --danger-solid: #e0605a;
+    --warn-bg: #3a3014;    --warn-line: #7c6628;    --warn-text: #f4d68e;    --warn-solid: #d9953a;
+    --ok-bg: #17301f;      --ok-line: #2f6a45;      --ok-text: #aee3c1;      --ok-solid: #4fae72;
+    --on-solid: #12161c;
+  }
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding-bottom: 4rem;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Every direct child of the page sits in a centred column that is never wider than the screen. */
+body > * {
+  width: min(100% - 2rem, var(--page));
+  margin-inline: auto;
+}
+
+h1 { font-size: 1.55rem; line-height: 1.25; margin-block: 1.25rem 0.75rem; }
+h2 { font-size: 1.2rem; line-height: 1.3; margin-block: 1.75rem 0.5rem; }
+p { margin-block: 0.75rem; }
+ul { padding-left: 1.25rem; }
+li { margin-block: 0.25rem; }
+
+a { color: var(--link); text-underline-offset: 0.15em; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.muted { color: var(--muted); }
+.nowrap { white-space: nowrap; }
+
+/* A place in a list ("1", "2") shown before a name on the manager's lists page. */
+.order {
+  display: inline-block;
+  min-width: 1.4rem;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+/* An email address or tracking code: one long word that may be broken anywhere if it cannot fit, so it
+   can never push a phone screen sideways. Used only on those cells, never on ordinary text. */
+.code { overflow-wrap: anywhere; }
+
+/* ---------- Navigation bar ---------- */
+
+body > .site-nav {
+  width: auto;
+  margin-inline: 0;
+  margin-bottom: 0.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-nav .inner {
+  width: min(100% - 2rem, var(--page));
+  margin-inline: auto;
+  padding-block: 0.6rem 0.75rem;
+}
+
+.site-nav .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.site-nav .brand {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-nav .bar form { margin: 0; }
+
+.site-nav .who {
+  margin: 0.1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+}
+
+.site-nav li { margin: 0; }
+
+.site-nav ul a {
+  display: inline-block;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.site-nav ul a:hover { border-color: var(--primary); }
+
+.site-nav ul a.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.site-nav details { margin-top: 0.55rem; }
+
+.site-nav summary {
+  display: inline-block;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px dashed var(--field);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.site-nav details[open] summary { color: var(--text); }
+.site-nav details ul { margin-top: 0.5rem; }
+
+/* ---------- Messages ---------- */
+
+[role="alert"], .notice {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  margin-block: 1rem;
+}
+
+.notice {
+  border-color: var(--ok-line);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+/* A temporary password: shown once, so it must be impossible to miss and easy to copy. */
+.secret[role="alert"] {
+  border-color: var(--warn-line);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.secret h2 { margin-top: 0.25rem; }
+
+.secret input {
+  width: 100%;
+  max-width: 30rem;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Forms ---------- */
+
+label { display: block; font-weight: 600; }
+
+input, select, textarea {
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--field);
+  border-radius: var(--radius);
+  min-height: 2.75rem;
+  padding: 0.5rem 0.7rem;
+}
+
+textarea { min-height: 6rem; resize: vertical; }
+
+label > input:not([type="checkbox"]):not([type="radio"]),
+label > select,
+label > textarea {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  margin-top: 0.3rem;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+/* A tick box with its words: the whole line is the tap target. */
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  font-weight: 400;
+}
+
+/* A row of search and filter boxes. */
+form.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* Two boxes side by side on a phone, so the list below stays near the top of the screen. */
+form.filters label { flex: 1 1 8.5rem; min-width: 0; }
+form.filters label > input:not([type="checkbox"]):not([type="radio"]),
+form.filters label > select { max-width: none; }
+
+/* A form with one box and one button (add a door, rename, move). */
+body > form, body > div > form { margin-block: 0.75rem; }
+form > label + button, form > label + label + button { margin-top: 0.75rem; }
+
+/* ---------- Buttons ---------- */
+
+button, .button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover, .button:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+/* Buttons inside a table row or the navigation bar are quieter than the page's main action. */
+table button, .site-nav button {
+  min-height: 2.4rem;
+  padding: 0.4rem 0.85rem;
+  background: transparent;
+  color: var(--link);
+  border-color: var(--field);
+  font-size: 0.95rem;
+}
+
+table button:hover, .site-nav button:hover { background: var(--surface-2); }
+
+/* Actions that cannot be casually undone look different. */
+form[action$="/deactivate"] button,
+form[action$="/void"] button,
+form[action$="/cancel"] button {
+  background: transparent;
+  color: var(--danger-text);
+  border-color: var(--danger-line);
+}
+
+form[action$="/deactivate"] button:hover,
+form[action$="/void"] button:hover,
+form[action$="/cancel"] button:hover { background: var(--danger-bg); }
+
+td form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.4rem;
+}
+
+td form input { width: 100%; max-width: 16rem; min-height: 2.4rem; }
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;                 /* a table inside a form fills the form; one directly on the page is set below */
+  margin-block: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  /* Only a single very long word (an email, a tracking code) is ever broken. Letting any word break
+     would squeeze narrow columns until short words split in the middle. */
+  overflow-wrap: break-word;
+}
+
+/* A table with five or more columns would be wider than a phone, so it scrolls sideways inside itself
+   and the page itself never does. */
+@media (max-width: 40rem) {
+  table:has(> thead th:nth-child(5)) {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+body > table { width: min(100% - 2rem, var(--page)); }
+
+th, td {
+  padding: 0.7rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+tr:last-child > th, tr:last-child > td { border-bottom: 0; }
+
+thead th {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* A table of "label: value" rows, such as one delivery's details. */
+tbody th {
+  width: 34%;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ---------- Small pieces ---------- */
+
+/* A unit label, the thing staff look for first. */
+.unit { font-size: 1.25rem; font-weight: 800; }
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.urgency-emergency { background: var(--danger-solid); border-color: var(--danger-solid); color: var(--on-solid); }
+.urgency-urgent    { background: var(--warn-solid);   border-color: var(--warn-solid);   color: var(--on-solid); }
+.urgency-low       { color: var(--muted); }
+
+.status-new, .status-open { border-color: var(--primary); color: var(--link); }
+.status-in_progress       { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.status-done, .status-closed { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok-text); }
+.status-cancelled, .status-void { color: var(--muted); }
+
+/* ---------- Color tags: what a delivery is and where it is ----------
+ *
+ * Each palette name (the same names as TagColor in the code, a test checks) sets four values:
+ *   --c    the strong color          --on   readable text on top of it
+ *   --soft a pale tint of it         --ink  readable text on the tint
+ * A solid tag (.tag) says what it is, an outlined tag (.where) says which door, and a tile (.choice) is a big
+ * button to pick one. The name is always printed, so color is never the only signal.
+ * Red is not in the palette: in this app red means an error or an emergency.
+ */
+
+.tag-blue   { --c: #1f5f99; --on: #ffffff; --soft: #e3eefa; --ink: #164a78; }
+.tag-teal   { --c: #0f766e; --on: #ffffff; --soft: #d9f2ee; --ink: #0b5a54; }
+.tag-green  { --c: #2e7d32; --on: #ffffff; --soft: #e2f3e3; --ink: #1f5f23; }
+.tag-gold   { --c: #f2b705; --on: #1a1f27; --soft: #fff3c4; --ink: #5c4400; }
+.tag-orange { --c: #c2410c; --on: #ffffff; --soft: #ffe8da; --ink: #8f2f08; }
+.tag-pink   { --c: #be185d; --on: #ffffff; --soft: #fde3ee; --ink: #8a1145; }
+.tag-purple { --c: #6d28d9; --on: #ffffff; --soft: #ebe3fb; --ink: #512099; }
+.tag-gray   { --c: #4b5563; --on: #ffffff; --soft: #e8ebef; --ink: #374151; }
+
+@media (prefers-color-scheme: dark) {
+  .tag-blue   { --c: #6fb0ee; --on: #0a1624; --soft: #16283a; --ink: #bcdcfa; }
+  .tag-teal   { --c: #4fd1c5; --on: #06201e; --soft: #12302d; --ink: #a8ece5; }
+  .tag-green  { --c: #6fcf73; --on: #0a2410; --soft: #16301a; --ink: #bdeec0; }
+  .tag-gold   { --c: #f2c94c; --on: #2a2000; --soft: #3a3014; --ink: #f6dc8c; }
+  .tag-orange { --c: #f59e5b; --on: #301500; --soft: #3a2415; --ink: #fbc9a0; }
+  .tag-pink   { --c: #f58bb8; --on: #3a0a20; --soft: #3a1a28; --ink: #fbc0d9; }
+  .tag-purple { --c: #b69cf5; --on: #1b0f3a; --soft: #271d44; --ink: #d6c8fa; }
+  .tag-gray   { --c: #aab4c0; --on: #12161c; --soft: #262d36; --ink: #cfd6df; }
+}
+
+.tag, .where {
+  display: inline-block;
+  padding: 0.25rem 0.8rem;
+  border-radius: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.tag {
+  background: var(--c, var(--surface-2));
+  color: var(--on, var(--text));
+  border: 2px solid var(--c, var(--line));
+}
+
+.where {
+  background: var(--soft, var(--surface-2));
+  color: var(--ink, var(--text));
+  border: 2px solid var(--c, var(--line));
+  font-weight: 700;
+}
+
+/* The count in front of a name ("2 Package"): a number in a small circle, so a glance counts the items. */
+.tag .num {
+  display: inline-block;
+  min-width: 1.7em;
+  margin-right: 0.5rem;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--on);
+  color: var(--c);
+  font-weight: 800;
+  text-align: center;
+}
+
+/* A row of item tags (inside a door's band on the Desk), wrapping on a narrow screen. */
+ul.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.tags > li { margin: 0; }
+
+/* ---------- The Desk: one big card per unit ---------- */
+
+ul.desk-list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1rem auto;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-card {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  grid-template-areas: "unit names" "doors doors" "action action";
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.desk-unit { grid-area: unit; }
+
+/*
+ * A delivery that has waited too long: a banner across the top of the card and a thick edge in the warning
+ * (long) or danger (very long) color. The banner says it in words too. Only these cards have a banner row, so
+ * the others keep their normal spacing.
+ */
+.desk-flag {
+  grid-area: flag;
+  margin: -1rem -1rem 0;
+  padding: 0.45rem 1rem;
+  /* The card has a 2px border, so the banner's corners are 2px tighter than the card's. */
+  border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
+  background: var(--warn-solid);
+  color: var(--on-solid);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.desk-card.is-long      { border: 2px solid var(--warn-solid); }
+.desk-card.is-very-long { border: 2px solid var(--danger-solid); }
+.is-very-long > .desk-flag { background: var(--danger-solid); }
+
+.desk-card.is-long, .desk-card.is-very-long {
+  grid-template-areas: "flag flag" "unit names" "doors doors" "action action";
+}
+
+.is-long .desk-wait, .is-very-long .desk-wait { font-weight: 700; }
+.is-long .desk-wait { color: var(--warn-text); }
+.is-very-long .desk-wait { color: var(--danger-text); }
+/* The names and the door bands are placed on the card's own grid, so the bands can use the card's full width. */
+.desk-main { display: contents; }
+.desk-names { grid-area: names; }
+.desk-card ul.doors { grid-area: doors; }
+.desk-action { grid-area: action; }
+
+/* How many items are waiting for the unit in all: a dark pill, deliberately not one of the palette's colors. */
+.desk-count {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.1rem 0.75rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.desk-count-number { font-size: 1.4rem; font-weight: 800; }
+
+/* One band per door, in that door's color, holding the tags for what is waiting there. */
+ul.doors {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li.door-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--c);
+  border-left-width: 8px;
+  border-radius: 0.6rem;
+  background: var(--soft);
+}
+
+/* The door's name is a label on its band, not another tag. */
+li.door-row > .where {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.desk-unit-label {
+  display: block;
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.desk-wait {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.desk-names {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+@media (min-width: 40rem) {
+  .desk-card {
+    grid-template-columns: 7rem 1fr auto;
+    grid-template-areas: "unit names action" "unit doors action";
+    align-items: center;
+  }
+  .desk-card.is-long, .desk-card.is-very-long {
+    grid-template-areas: "flag flag flag" "unit names action" "unit doors action";
+  }
+  .desk-unit { align-self: start; }
+  .desk-action { align-self: center; }
+}
+
+/* ---------- Big colored buttons for choosing a door or an item type ---------- */
+
+fieldset.choices {
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.choices > legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+fieldset.choices > label.choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 7.5rem;
+  min-height: 3.5rem;
+  margin: 0 0.6rem 0.6rem 0;
+  padding: 0.6rem 1.1rem;
+  border: 3px solid var(--c);
+  border-radius: 0.8rem;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* The real radio button fills the tile but cannot be seen, so a tap anywhere on the tile chooses it. */
+fieldset.choices > label.choice > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The chosen tile is filled in and gets a tick, so it is clear without relying on color. */
+fieldset.choices > label.choice:has(> input:checked) {
+  background: var(--c);
+  color: var(--on);
+}
+
+fieldset.choices > label.choice:has(> input:checked)::before {
+  content: "\2713\00a0";
+}
+
+fieldset.choices > label.choice:has(> input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+td form select { max-width: 12rem; min-height: 2.4rem; }
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 40rem) {
+  h1 { font-size: 1.4rem; margin-top: 1rem; }
+
+  /* A shorter navigation bar: these links are the quiet ones, the page's own buttons stay large. */
+  .site-nav ul { gap: 0.35rem; margin-top: 0.45rem; }
+  .site-nav ul a, .site-nav summary { min-height: 2.4rem; padding: 0.4rem 0.7rem; font-size: 0.9rem; }
+
+  form.filters { padding: 0.85rem; gap: 0.5rem 0.75rem; }
+  form.filters label { font-size: 0.9rem; }
+  form.filters input, form.filters select, form.filters button { min-height: 2.5rem; padding-block: 0.35rem; }
+
+  th, td { padding: 0.55rem 0.5rem; }
+  table { font-size: 0.97rem; }
+  tbody th { width: 38%; }
+
+  /* The one main button of a form is as wide as the screen, so it cannot be missed with a thumb. */
+  form p > button:only-child { width: 100%; }
+}
+
+/* The sign-in page: a single narrow box. */
+body.narrow { padding-top: 2rem; }
+body.narrow > * { width: min(100% - 2rem, 26rem); }

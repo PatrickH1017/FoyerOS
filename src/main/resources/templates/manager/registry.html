@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Manage registry - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Manage registry</h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <h2>Add a unit</h2>
+    <form th:action="@{/manager/units}" method="post">
+        <label>Unit label (for example 5D)
+            <input name="label" required maxlength="20">
+        </label>
+        <button type="submit">Add unit</button>
+    </form>
+
+    <h2>Units and residents</h2>
+    <form class="filters" th:action="@{/manager/registry}" method="get">
+        <label>Search unit or name
+            <input type="search" name="q" th:value="${q}">
+        </label>
+        <button type="submit">Search</button>
+    </form>
+
+    <p th:if="${units.isEmpty()}">No units found.</p>
+    <table th:unless="${units.isEmpty()}">
+        <thead>
+            <tr><th>Unit</th><th>Residents (name, email, phone)</th><th></th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="entry : ${units}">
+                <td>
+                    <span th:text="${entry.unit().label()}">5D</span>
+                    <span th:unless="${entry.unit().active()}">(inactive)</span>
+                </td>
+                <td>
+                    <div th:each="r : ${entry.residents()}">
+                        <span th:text="${r.fullName()}">Name</span>
+                        <span th:unless="${r.active()}">(inactive)</span>
+                        - <span class="code" th:text="${r.email()}">email</span>
+                        - <span th:text="${r.phone()}">phone</span>
+                    </div>
+                    <span th:if="${entry.residents().isEmpty()}">No residents</span>
+                </td>
+                <td><a th:href="@{/manager/units/{id}(id=${entry.unit().id()})}">Open</a></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

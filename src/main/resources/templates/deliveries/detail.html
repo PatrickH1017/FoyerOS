@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Delivery - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Delivery for unit <span th:text="${detail.delivery().unitLabel()}">5D</span></h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <table>
+        <tr><th>Status</th><td><span class="badge" th:classappend="'status-' + ${detail.delivery().status().name().toLowerCase()}" th:text="${detail.delivery().status()}">OPEN</span></td></tr>
+        <tr><th>What</th><td><span th:replace="~{fragments/tags :: what(${detail.delivery().itemTypeName()}, ${detail.delivery().itemTypeColor()}, null)}"></span></td></tr>
+        <tr><th>Carrier</th><td th:text="${detail.delivery().carrierName()}">UPS</td></tr>
+        <tr><th>Tracking code</th><td class="code" th:text="${detail.delivery().trackingCode()}">1Z999</td></tr>
+        <tr><th>Note</th><td th:text="${detail.delivery().note()}">note</td></tr>
+        <tr><th>Door</th><td><span th:replace="~{fragments/tags :: where(${detail.delivery().areaName()}, ${detail.delivery().areaColor()})}"></span></td></tr>
+        <tr><th>Arrived</th>
+            <td><span th:text="${@display.time(detail.delivery().receivedAt(), nav.zone())}">Nov 20, 3:41 PM</span>
+                by <span th:text="${detail.delivery().receivedByName()}">Sid Staff</span></td></tr>
+        <tr th:if="${detail.delivery().status().name() == 'CLOSED'}"><th>Handed over</th>
+            <td><span th:text="${@display.time(detail.delivery().closedAt(), nav.zone())}">Nov 20, 4:10 PM</span>
+                by <span th:text="${detail.delivery().closedByName()}">Sid Staff</span>
+                to <strong th:text="${detail.delivery().pickedUpName()}">Jane Smith</strong>
+                <span th:if="${detail.delivery().idChecked() == true}">(ID checked)</span></td></tr>
+    </table>
+
+    <h2>Notices</h2>
+    <p th:if="${detail.notices().isEmpty()}">No notices were queued for this delivery.</p>
+    <ul th:unless="${detail.notices().isEmpty()}">
+        <li th:each="n : ${detail.notices()}">
+            <span th:text="${n.residentName()}">Jane Smith</span>:
+            <span th:text="${n.status()}">QUEUED</span>
+            <span th:if="${n.detail() != null}">(<span th:text="${n.detail()}">Email</span>)</span>
+        </li>
+    </ul>
+
+    <h2>History</h2>
+    <table>
+        <thead><tr><th>When</th><th>What happened</th><th>Who</th><th>Details</th></tr></thead>
+        <tbody>
+            <tr th:each="e : ${detail.events()}">
+                <td th:text="${@display.time(e.at(), nav.zone())}">Nov 20, 3:41 PM</td>
+                <td th:text="${e.type()}">RECEIVED</td>
+                <td th:text="${e.userName()}">Sid Staff</td>
+                <td th:text="${e.details()}">details</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Actions that fit this delivery's status -->
+    <div th:if="${detail.delivery().status().name() == 'OPEN'}">
+        <h2>Actions</h2>
+        <p><a class="button" th:href="@{/deliveries/unit/{id}(id=${detail.delivery().unitId()})}">Hand it over</a></p>
+
+        <form th:action="@{/deliveries/{id}/move(id=${detail.delivery().id()})}" method="post">
+            <label>Move to another door
+                <select name="areaId" required>
+                    <option value="">Choose a door</option>
+                    <option th:each="d : ${doors}" th:value="${d.id()}" th:text="${d.name()}">Back door</option>
+                </select>
+            </label>
+            <button type="submit">Move</button>
+        </form>
+
+        <form th:action="@{/deliveries/{id}/change-unit(id=${detail.delivery().id()})}" method="post">
+            <label>Logged for the wrong unit? Correct unit
+                <input name="unit" required maxlength="20">
+            </label>
+            <button type="submit">Change unit</button>
+        </form>
+
+        <form th:if="${nav.manager()}" th:action="@{/manager/deliveries/{id}/void(id=${detail.delivery().id()})}" method="post">
+            <label>Entered by mistake? Reason (managers only)
+                <input name="reason" required maxlength="200">
+            </label>
+            <button type="submit">Void</button>
+        </form>
+    </div>
+
+    <form th:if="${detail.delivery().status().name() == 'CLOSED'}"
+          th:action="@{/deliveries/{id}/reopen(id=${detail.delivery().id()})}" method="post">
+        <h2>Actions</h2>
+        <button type="submit">Reopen (handed over by mistake)</button>
+    </form>
+</body>
+</html>

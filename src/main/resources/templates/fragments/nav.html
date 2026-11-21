@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- The navigation bar, included by every signed-in page. It only chooses which links to show;
+         the server still checks permission on every request. The manager's building-setup links sit in a
+         "Manage" drop-down so the bar stays short on a phone. -->
+    <header th:fragment="nav" th:if="${nav != null}" class="site-nav">
+        <div class="inner">
+            <div class="bar">
+                <a class="brand" th:href="@{/}">FoyerOS</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit">Sign out</button>
+                </form>
+            </div>
+            <p class="who"><span th:text="${nav.userName()}">name</span>, <span th:text="${nav.buildingName()}">building</span>
+                &middot; <a th:href="@{/password}">Change password</a></p>
+
+            <nav aria-label="Main">
+                <ul>
+                    <li th:if="${nav.deliveries()}"><a th:href="@{/desk}">Desk</a></li>
+                    <li th:if="${nav.deliveries()}"><a class="primary" th:href="@{/deliveries/new}">Log a delivery</a></li>
+                    <li th:if="${nav.deliveries()}"><a th:href="@{/history}">History</a></li>
+                    <li th:if="${nav.worker()}"><a th:href="@{/maintenance}">Maintenance</a></li>
+                    <li th:if="${nav.worker()}"><a th:href="@{/maintenance/new}">Enter a request</a></li>
+                    <li th:if="${nav.worker()}"><a th:href="@{/registry}">Registry</a></li>
+                    <li th:if="${nav.resident()}"><a th:href="@{/my/requests}">My requests</a></li>
+                    <li th:if="${nav.resident()}"><a class="primary" th:href="@{/my/requests/new}">Report a problem</a></li>
+                </ul>
+            </nav>
+
+            <details th:if="${nav.manager()}">
+                <summary>Manage the building</summary>
+                <ul>
+                    <li><a th:href="@{/manager/registry}">Manage registry</a></li>
+                    <li><a th:href="@{/manager/lists/doors}">Doors</a></li>
+                    <li><a th:href="@{/manager/lists/item-types}">Item types</a></li>
+                    <li><a th:href="@{/manager/lists/carriers}">Carriers</a></li>
+                    <li><a th:href="@{/manager/lists/categories}">Categories</a></li>
+                    <li><a th:href="@{/manager/accounts}">Accounts</a></li>
+                </ul>
+            </details>
+        </div>
+    </header>
+</body>
+</html>

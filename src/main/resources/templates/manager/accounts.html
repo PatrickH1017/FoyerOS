@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Accounts - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Accounts</h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <!-- Shown once, right after the action. It is not stored anywhere that can be read back. -->
+    <div class="secret" th:if="${temporaryPassword != null}" role="alert">
+        <h2>Temporary password for <span th:text="${passwordFor}">Name</span></h2>
+        <p><input readonly size="24" th:value="${temporaryPassword}" aria-label="Temporary password"></p>
+        <p>Give it to them in person. <strong>It is shown only once</strong> and you cannot look it up again. They must
+           choose their own password the first time they sign in. If it is lost, reset their password.</p>
+    </div>
+
+    <h2>Add a staff or handyman account</h2>
+    <form th:action="@{/manager/accounts}" method="post">
+        <p><label>Name <input name="name" required maxlength="200"></label></p>
+        <p><label>Email (they sign in with it) <input type="email" name="email" required maxlength="254"></label></p>
+        <p><label>Role
+            <select name="role">
+                <option value="STAFF">Staff</option>
+                <option value="HANDYMAN">Handyman</option>
+            </select>
+        </label></p>
+        <p><button type="submit">Create account</button></p>
+    </form>
+
+    <h2>People who can sign in</h2>
+    <table>
+        <thead>
+            <tr><th>Person</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="a : ${accounts}">
+                <td>
+                    <strong th:text="${a.name()}">Name</strong><br>
+                    <span class="code" th:text="${a.email()}">email</span><br>
+                    <span th:text="${a.role()}">STAFF</span>
+                </td>
+                <td th:switch="${a.status().name()}">
+                    <span th:case="'ACTIVE'">Active</span>
+                    <span th:case="'MUST_CHANGE_PASSWORD'">Has not chosen their own password yet</span>
+                    <span th:case="'DEACTIVATED'">Deactivated</span>
+                    <span th:if="${a.lastLoginAt() != null}"><br>Last signed in <span th:text="${@display.time(a.lastLoginAt(), nav.zone())}">Nov 20, 3:41 PM</span></span>
+                </td>
+                <td th:if="${a.role().name() == 'MANAGER'}">Managers are not changed here.</td>
+                <td th:unless="${a.role().name() == 'MANAGER'}">
+                    <form th:if="${a.active()}" th:action="@{/manager/accounts/{id}/reset-password(id=${a.id()})}" method="post">
+                        <button type="submit">Reset password</button>
+                    </form>
+                    <form th:if="${a.active()}" th:action="@{/manager/accounts/{id}/deactivate(id=${a.id()})}" method="post">
+                        <button type="submit">Deactivate</button>
+                    </form>
+                    <form th:unless="${a.active()}" th:action="@{/manager/accounts/{id}/reactivate(id=${a.id()})}" method="post">
+                        <button type="submit">Reactivate</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Resident accounts</h2>
+    <p>A resident signs in with the email address on their registry record, and sees only their own unit's maintenance
+       requests. Create an account from here; a resident who moves out loses their sign-in when you deactivate them in the registry.</p>
+    <p th:if="${residentAccounts.isEmpty()}">No residents are in the registry yet.</p>
+    <table th:unless="${residentAccounts.isEmpty()}">
+        <thead>
+            <tr><th>Resident</th><th>Sign-in</th><th></th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="a : ${residentAccounts}">
+                <td>
+                    <strong th:text="${a.residentName()}">Name</strong><br>
+                    Unit <span th:text="${a.unitLabel()}">5D</span><br>
+                    <span class="code" th:if="${a.email() != null}" th:text="${a.email()}">email</span>
+                    <span th:if="${a.email() == null}">No email address</span>
+                </td>
+                <td>
+                    <span th:if="${a.accountId() == null}">No account</span>
+                    <span th:if="${a.accountId() != null and !a.active()}">Deactivated</span>
+                    <span th:if="${a.accountId() != null and a.active() and a.mustChangePassword()}">Has not chosen their own password yet</span>
+                    <span th:if="${a.accountId() != null and a.active() and !a.mustChangePassword()}">Active</span>
+                </td>
+                <td>
+                    <form th:if="${a.accountId() == null and a.email() != null}"
+                          th:action="@{/manager/accounts/residents/{id}/create(id=${a.residentId()})}" method="post">
+                        <button type="submit">Create account</button>
+                    </form>
+                    <span th:if="${a.accountId() == null and a.email() == null}">Add an email in Manage registry first.</span>
+                    <form th:if="${a.accountId() != null and a.active()}"
+                          th:action="@{/manager/accounts/{id}/reset-password(id=${a.accountId()})}" method="post">
+                        <button type="submit">Reset password</button>
+                    </form>
+                    <form th:if="${a.accountId() != null and a.active()}"
+                          th:action="@{/manager/accounts/{id}/deactivate(id=${a.accountId()})}" method="post">
+                        <button type="submit">Deactivate</button>
+                    </form>
+                    <form th:if="${a.accountId() != null and !a.active()}"
+                          th:action="@{/manager/accounts/{id}/reactivate(id=${a.accountId()})}" method="post">
+                        <button type="submit">Reactivate</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Recent account activity</h2>
+    <p th:if="${activity.isEmpty()}">Nothing yet.</p>
+    <ul th:unless="${activity.isEmpty()}">
+        <li th:each="e : ${activity}" th:switch="${e.type().name()}">
+            <span th:text="${@display.time(e.at(), nav.zone())}">Nov 20, 3:41 PM</span>:
+            <span th:case="'CREATED'"><strong th:text="${e.actorName()}">Mia</strong> created the account for <strong th:text="${e.targetName()}">Sid</strong></span>
+            <span th:case="'PASSWORD_RESET'"><strong th:text="${e.actorName()}">Mia</strong> reset the password for <strong th:text="${e.targetName()}">Sid</strong></span>
+            <span th:case="'PASSWORD_CHANGED'"><strong th:text="${e.targetName()}">Sid</strong> chose a new password</span>
+            <span th:case="'DEACTIVATED'"><strong th:text="${e.actorName()}">Mia</strong> deactivated <strong th:text="${e.targetName()}">Sid</strong></span>
+            <span th:case="'REACTIVATED'"><strong th:text="${e.actorName()}">Mia</strong> reactivated <strong th:text="${e.targetName()}">Sid</strong></span>
+        </li>
+    </ul>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Build output
+target/
+
+# Editor and IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Local secrets and settings: never commit these
+.env
+*.local.properties
+application-local.properties
+application-local.yml
+
+# Logs
+*.log
+
+# Maven wrapper jar (this project uses the script-only wrapper)
+.mvn/wrapper/maven-wrapper.jar
+
+# Competitor and market material stays on this computer, not in git (the founder's decision, 2026-11-20):
+# the research notes, and the saved screenshots of other software's screens.
+# Note: this only stops NEW files being added. A file git already tracks keeps being tracked until it is
+# removed from git with "git rm --cached" (the local copy stays).
+research/
+docs/reference/

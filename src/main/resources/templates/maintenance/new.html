@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Enter a request - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Enter a maintenance request</h1>
+
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <p th:if="${categories.isEmpty()}" role="alert">No categories are set up yet. Ask a manager to add some.</p>
+    <form th:unless="${categories.isEmpty()}" th:action="@{/maintenance}" method="post">
+        <input type="hidden" name="formToken" th:value="${formToken}">
+
+        <p><label>Unit (for example 5D)
+            <input name="unit" maxlength="20" th:value="${form.unit()}" autocomplete="off">
+        </label></p>
+        <p><label>Or, if it is not in a unit: the place (for example Lobby or Boiler room)
+            <input name="place" maxlength="100" th:value="${form.place()}">
+        </label></p>
+        <p><label>Kind of problem
+            <select name="categoryId" required>
+                <option value="">Choose</option>
+                <option th:each="c : ${categories}" th:value="${c.id()}" th:text="${c.name()}"
+                        th:selected="${c.id().toString() == form.categoryId()}">Plumbing</option>
+            </select>
+        </label></p>
+        <p><label>How urgent
+            <select name="urgency" required>
+                <option value="">Choose</option>
+                <option th:each="u : ${urgencies}" th:value="${u.name()}" th:text="${u.label()}"
+                        th:selected="${u.name() == form.urgency()}">Normal</option>
+            </select>
+        </label></p>
+        <p><label>The problem in a few words
+            <input name="title" required maxlength="100" th:value="${form.title()}">
+        </label></p>
+        <p><label>Details (optional)
+            <textarea name="description" rows="4" cols="40" maxlength="2000" th:text="${form.description()}"></textarea>
+        </label></p>
+        <p><label><input type="checkbox" name="okToEnter" value="true" th:checked="${form.okToEnter()}">
+            OK to enter if nobody is home</label></p>
+        <p><button type="submit">Save request</button></p>
+    </form>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <title>Unit deliveries - FoyerOS</title>
+</head>
+<body>
+    <div th:replace="~{fragments/nav :: nav}"></div>
+    <h1>Unit <span th:text="${detail.unitLabel()}">5D</span></h1>
+
+    <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
+    <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
+
+    <p>Residents:
+        <span th:each="r, status : ${detail.residents()}">
+            <strong th:text="${r.fullName()}">Name</strong><span th:unless="${status.last}">, </span>
+        </span>
+        <span th:if="${detail.residents().isEmpty()}">none listed</span>
+    </p>
+    <p><a class="button" th:href="@{/deliveries/new(unit=${detail.unitLabel()})}">Log another for this unit</a></p>
+
+    <p th:if="${detail.open().isEmpty()}">Nothing is waiting for this unit.</p>
+
+    <form th:unless="${detail.open().isEmpty()}"
+          th:action="@{/deliveries/unit/{id}/handoff(id=${detail.unitId()})}" method="post">
+        <h2>Waiting</h2>
+        <!-- Three narrow columns, so the list fits on a phone without sideways scrolling. -->
+        <table>
+            <thead>
+                <tr><th>Hand over</th><th>What</th><th></th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="d : ${detail.open()}">
+                    <td><input type="checkbox" name="deliveryId" th:value="${d.id()}" checked
+                               th:aria-label="'Hand over ' + ${d.itemTypeName()}"></td>
+                    <td>
+                        <span th:replace="~{fragments/tags :: what(${d.itemTypeName()}, ${d.itemTypeColor()}, null)}"></span>
+                        <span th:replace="~{fragments/tags :: where(${d.areaName()}, ${d.areaColor()})}"></span>
+                        <span th:if="${d.carrierName() != null}"><br><span th:text="${d.carrierName()}">UPS</span></span>
+                        <span th:if="${d.note() != null}"> - <span th:text="${d.note()}">note</span></span>
+                        <br>Arrived <span th:text="${@display.time(d.receivedAt(), nav.zone())}">Nov 20, 3:41 PM</span>,
+                        waiting <span th:text="${@display.since(d.receivedAt())}">3 h</span>
+                    </td>
+                    <td><a th:href="@{/deliveries/{id}(id=${d.id()})}">Details</a></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Who picked up?</h2>
+        <p th:each="r : ${detail.residents()}">
+            <label><input type="radio" name="picker" th:value="${r.id()}"> <span th:text="${r.fullName()}">Name</span></label>
+        </p>
+        <p>
+            <label><input type="radio" name="picker" value="OTHER"> Someone else</label>
+            <label>Their name <input name="otherName" maxlength="200"></label>
+        </p>
+        <p><label><input type="checkbox" name="idChecked"> ID checked</label></p>
+        <p><button type="submit">Hand over the ticked items</button></p>
+    </form>
+</body>
+</html>
