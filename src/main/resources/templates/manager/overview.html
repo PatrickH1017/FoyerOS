@@ -11,6 +11,9 @@
     <h1>Overview</h1>
     <p class="muted">The numbers behind the desk. Nothing here names a resident.</p>
 
+    <!-- Two areas side by side on a wide screen (see ".split" in the stylesheet), stacked on a phone. -->
+    <div class="split">
+    <section>
     <h2>Right now</h2>
     <ul class="stats">
         <li class="stat">
@@ -40,6 +43,9 @@
         <a th:href="@{/desk}">Open the Desk</a>
     </p>
 
+    </section>
+
+    <section>
     <h2>Where it is waiting</h2>
     <p th:if="${overview.waiting().items() == 0}">Nothing is waiting.</p>
     <div th:unless="${overview.waiting().items() == 0}">
@@ -58,6 +64,11 @@
         </ul>
     </div>
 
+    </section>
+    </div>
+
+    <div class="split">
+    <section>
     <h2>The last <span th:text="${overview.days().size()}">14</span> days</h2>
     <table>
         <thead>
@@ -76,6 +87,9 @@
         </tbody>
     </table>
 
+    </section>
+
+    <section>
     <h2>How fast items were handed over</h2>
     <p th:if="${overview.speed().handedOver() == 0}">Nothing was handed over in these days.</p>
     <div th:unless="${overview.speed().handedOver() == 0}">
@@ -113,5 +127,7 @@
         </tbody>
     </table>
     <p><a th:href="@{/maintenance}">Open the maintenance list</a></p>
+    </section>
+    </div>
 </body>
 </html>

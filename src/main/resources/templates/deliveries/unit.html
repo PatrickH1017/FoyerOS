@@ -8,7 +8,10 @@
 </head>
 <body>
     <div th:replace="~{fragments/nav :: nav}"></div>
-    <h1>Unit <span th:text="${detail.unitLabel()}">5D</span></h1>
+    <div class="page-head">
+        <h1>Unit <span th:text="${detail.unitLabel()}">5D</span></h1>
+        <p><a class="button" th:href="@{/deliveries/new(unit=${detail.unitLabel()})}">Log another for this unit</a></p>
+    </div>
 
     <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
     <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
@@ -19,12 +22,14 @@
         </span>
         <span th:if="${detail.residents().isEmpty()}">none listed</span>
     </p>
-    <p><a class="button" th:href="@{/deliveries/new(unit=${detail.unitLabel()})}">Log another for this unit</a></p>
 
     <p th:if="${detail.open().isEmpty()}">Nothing is waiting for this unit.</p>
 
     <form th:unless="${detail.open().isEmpty()}"
           th:action="@{/deliveries/unit/{id}/handoff(id=${detail.unitId()})}" method="post">
+        <!-- The waiting items on the left, who is collecting them on the right (stacked on a phone). -->
+        <div class="split wide-left">
+        <div>
         <h2>Waiting</h2>
         <!-- Three narrow columns, so the list fits on a phone without sideways scrolling. -->
         <table>
@@ -48,6 +53,8 @@
             </tbody>
         </table>
 
+        </div>
+        <div>
         <h2>Who picked up?</h2>
         <p th:each="r : ${detail.residents()}">
             <label><input type="radio" name="picker" th:value="${r.id()}"> <span th:text="${r.fullName()}">Name</span></label>
@@ -58,6 +65,8 @@
         </p>
         <p><label><input type="checkbox" name="idChecked"> ID checked</label></p>
         <p><button type="submit">Hand over the ticked items</button></p>
+        </div>
+        </div>
     </form>
 </body>
 </html>

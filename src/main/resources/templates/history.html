@@ -29,7 +29,7 @@
 
     <p th:if="${rows.isEmpty()}">No deliveries match.</p>
     <p th:unless="${rows.isEmpty()}">Showing the newest <span th:text="${rows.size()}">1</span> matches (200 at most).</p>
-    <table th:unless="${rows.isEmpty()}">
+    <table class="fit-first" th:unless="${rows.isEmpty()}">
         <!-- Three narrow columns, so the list fits on a phone without sideways scrolling. -->
         <thead>
             <tr><th>Unit</th><th>What</th><th>Status</th></tr>

@@ -31,9 +31,18 @@
   --ok-bg: #e8f5ec;      --ok-line: #9ccdab;      --ok-text: #1d5a31;      --ok-solid: #1d6b38;
   --on-solid: #ffffff;
 
-  --radius: 0.6rem;
-  --page: 60rem;
+  --radius: 0.45rem;         /* corners: softly rounded, not bubbly */
+  --chrome: #14233a;         /* the dark bar across the top of every page on a wide screen */
+  --on-chrome: #ffffff;
+  --on-chrome-muted: #b9c6d8;
+  --page: 82rem;            /* the widest the content ever gets; a phone uses the whole screen */
+  --gutter: 1rem;            /* the space at each side of the screen */
+  --text-width: 46rem;       /* a paragraph or a short form never gets wider than this, so lines stay readable */
 }
+
+/* More room at the sides as the screen gets bigger. */
+@media (min-width: 56rem) { :root { --gutter: 1.75rem; } }
+@media (min-width: 90rem) { :root { --gutter: 2.5rem; } }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -54,6 +63,9 @@
     --warn-bg: #3a3014;    --warn-line: #7c6628;    --warn-text: #f4d68e;    --warn-solid: #d9953a;
     --ok-bg: #17301f;      --ok-line: #2f6a45;      --ok-text: #aee3c1;      --ok-solid: #4fae72;
     --on-solid: #12161c;
+
+    --chrome: #0b1017;
+    --on-chrome-muted: #9fb0c4;
   }
 }
 
@@ -76,13 +88,48 @@ body {
 
 /* Every direct child of the page sits in a centred column that is never wider than the screen. */
 body > * {
-  width: min(100% - 2rem, var(--page));
+  width: min(100% - 2 * var(--gutter), var(--page));
   margin-inline: auto;
 }
 
 h1 { font-size: 1.55rem; line-height: 1.25; margin-block: 1.25rem 0.75rem; }
 h2 { font-size: 1.2rem; line-height: 1.3; margin-block: 1.75rem 0.5rem; }
 p { margin-block: 0.75rem; }
+
+/* Sentences stay a readable length on a wide screen; tables, cards and two-column areas use the full width. */
+body > p {
+  max-width: var(--text-width);
+  /* The page centres each block, so a narrowed paragraph would float in the middle; this keeps it on the same left
+     edge as the headings and tables (the gutter on a small screen, the centred column's edge on a big one). */
+  margin-left: max(var(--gutter), (100% - var(--page)) / 2);
+  margin-right: auto;
+}
+
+/* A page title with its main button beside it (it drops underneath on a phone if there is no room). */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.page-head > p { margin: 0; }
+
+/*
+ * Two areas side by side on a wide screen, one under the other on a phone or narrow window. Used where a page has
+ * two natural halves: the facts and the history of one delivery, the numbers and the table on the Overview, the
+ * choices and the details when logging a delivery. The second area is never more than a scroll away on a phone.
+ */
+.split { display: grid; gap: 0 2rem; }
+.split > * { min-width: 0; }
+
+@media (min-width: 64rem) {
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.75rem; }
+  .split.wide-left { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  /* The first heading of each half lines up with the other half's. */
+  .split > * > :first-child, .split > * > :first-child > :first-child { margin-top: 0; }
+}
 ul { padding-left: 1.25rem; }
 li { margin-block: 0.25rem; }
 
@@ -119,6 +166,7 @@ ul.stats {
   font-size: 1.9rem;
   font-weight: 800;
   line-height: 1.1;
+  text-wrap: balance;          /* if a long value ("20 h 30 min") must wrap, split it evenly, not one word alone */
 }
 
 .stat-label { display: block; margin-top: 0.25rem; color: var(--muted); font-size: 0.95rem; }
@@ -150,33 +198,43 @@ body > .site-nav {
   border-bottom: 1px solid var(--line);
 }
 
+/*
+ * The header is one grid. On a phone: the name and Sign out on the first row, who you are on the second, then the
+ * links, then (for a manager) the "Manage the building" drop-down. On a wide screen it is two rows instead of four:
+ * the name, who you are and Sign out across the top, the links below with the drop-down at the end of the row.
+ */
 .site-nav .inner {
-  width: min(100% - 2rem, var(--page));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  width: min(100% - 2 * var(--gutter), var(--page));
   margin-inline: auto;
   padding-block: 0.6rem 0.75rem;
 }
 
-.site-nav .bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
-}
-
 .site-nav .brand {
+  grid-column: 1; grid-row: 1;
   font-weight: 800;
   font-size: 1.1rem;
   color: var(--text);
   text-decoration: none;
 }
 
-.site-nav .bar form { margin: 0; }
+.site-nav .signout { grid-column: 2; grid-row: 1; margin: 0; }
+.site-nav .who { grid-column: 1 / -1; grid-row: 2; margin: 0; font-size: 0.9rem; color: var(--muted); }
+.site-nav nav { grid-column: 1 / -1; grid-row: 3; }
+.site-nav details { grid-column: 1 / -1; grid-row: 4; }
 
-.site-nav .who {
-  margin: 0.1rem 0 0;
-  font-size: 0.9rem;
-  color: var(--muted);
+@media (min-width: 56rem) {
+  .site-nav .inner { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 1.25rem; }
+  .site-nav .who { grid-column: 2; grid-row: 1; text-align: right; }
+  .site-nav .signout { grid-column: 3; grid-row: 1; }
+  .site-nav nav { grid-column: 1 / -1; grid-row: 2; }
+  /* Closed, the drop-down sits at the end of the links row (in the same grid cell, in the room the links leave for
+     it); open, it becomes a row of its own beneath. */
+  .site-nav details { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
+  .site-nav details[open] { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; }
 }
 
 .site-nav ul {
@@ -184,7 +242,7 @@ body > .site-nav {
   flex-wrap: wrap;
   gap: 0.4rem;
   list-style: none;
-  margin: 0.55rem 0 0;
+  margin: 0;
   padding: 0;
 }
 
@@ -229,8 +287,6 @@ body > .site-nav {
   color: var(--text);
 }
 
-.site-nav details { margin-top: 0.55rem; }
-
 .site-nav summary {
   display: inline-block;
   min-height: 2.5rem;
@@ -245,6 +301,131 @@ body > .site-nav {
 
 .site-nav details[open] summary { color: var(--text); }
 .site-nav details ul { margin-top: 0.5rem; }
+
+/* On a wide screen the open drop-down is one row: its title, then the links beside it. */
+@media (min-width: 56rem) {
+  .site-nav details[open] summary { float: left; margin-right: 0.75rem; }
+  .site-nav details[open] ul { display: flex; margin-top: 0; }
+}
+
+/*
+ * The header on a wide screen looks like a business application, not a phone: a dark bar with the name, who is
+ * signed in and Sign out, then a row of plain text tabs with a line under the page you are on. The main action
+ * ("Log a delivery") is the one solid button, at the right end of the row. On a phone the links stay as the
+ * larger rounded buttons above, which are easier to tap.
+ */
+@media (min-width: 56rem) {
+  body > .site-nav {
+    margin-bottom: 0;
+    background: linear-gradient(to bottom, var(--chrome) 3.5rem, var(--surface) 3.5rem);
+  }
+
+  .site-nav .inner { grid-template-rows: 3.5rem auto auto; row-gap: 0; padding-block: 0; }
+
+  /* The dark bar */
+  .site-nav .brand { color: var(--on-chrome); font-size: 1.2rem; letter-spacing: 0.02em; }
+  .site-nav .who, .site-nav .who a { color: var(--on-chrome-muted); }
+  .site-nav .who a:hover, .site-nav .who a[aria-current="page"] { color: var(--on-chrome); }
+  .site-nav .signout button {
+    min-height: 2.25rem;
+    padding: 0.3rem 0.95rem;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.4);
+    color: var(--on-chrome);
+    font-size: 0.9rem;
+  }
+  .site-nav .signout button:hover { background: rgba(255, 255, 255, 0.12); }
+
+  /* The tabs: plain text, a line under the current page */
+  .site-nav nav ul { gap: 0.15rem; align-items: stretch; }
+  /* A manager's row leaves room at its end for the "Manage the building" tab. */
+  .site-nav:has(details:not([open])) nav ul { padding-right: 12rem; }
+  .site-nav nav li { display: flex; }
+  .site-nav nav ul a {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.98rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .site-nav nav ul a:hover { color: var(--text); background: var(--surface-2); }
+  .site-nav nav ul a[aria-current="page"] {
+    color: var(--text);
+    border-bottom-color: var(--primary);
+    background: transparent;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* The one solid button, at the end of the row */
+  .site-nav nav li:has(> a.primary) { order: 10; margin-left: auto; align-items: center; }
+  .site-nav nav ul a.primary {
+    min-height: 2.25rem;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .site-nav nav ul a.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: var(--on-primary); }
+  .site-nav nav ul a.primary[aria-current="page"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+
+  /* A medium window has less room, so the tabs are a little tighter there. */
+  @media (max-width: 72rem) {
+    .site-nav nav ul a { padding: 0 0.7rem; font-size: 0.93rem; }
+    .site-nav summary { padding: 0 0.7rem; }
+  }
+
+  /* The manager's setup links: a tab at the end of the row; opened, a second row of smaller tabs */
+  .site-nav details:not([open]) { display: flex; align-items: stretch; }
+  .site-nav summary {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    color: var(--muted);
+    font-weight: 600;
+    list-style: none;
+  }
+  .site-nav summary::-webkit-details-marker { display: none; }
+  .site-nav summary::after { content: "\25BE"; margin-left: 0.45rem; }
+  .site-nav details[open] summary::after { content: "\25B4"; }
+  .site-nav summary:hover { color: var(--text); background: var(--surface-2); }
+
+  .site-nav details[open] { border-top: 1px solid var(--line); }
+  .site-nav details[open] summary { min-height: 2.5rem; }
+  .site-nav details ul a {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.93rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .site-nav details ul a:hover { color: var(--text); background: var(--surface-2); }
+  .site-nav details ul a[aria-current="page"] {
+    color: var(--text);
+    border-bottom-color: var(--primary);
+    background: transparent;
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
 
 /* ---------- Messages ---------- */
 
@@ -558,8 +739,9 @@ ul.tags {
 
 ul.tags > li { margin: 0; }
 
-/* ---------- The Desk: one big card per unit ---------- */
+/* ---------- The Desk: one card per unit ---------- */
 
+/* The cards fill the screen in as many columns as fit: one on a phone, up to three on a big monitor. */
 ul.desk-list {
   display: grid;
   gap: 0.85rem;
@@ -568,31 +750,57 @@ ul.desk-list {
   list-style: none;
 }
 
+@media (min-width: 40rem) {
+  ul.desk-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); }
+}
+
+/*
+ * A card lays itself out by its own width, not the screen's (a container query), so the same card works as one
+ * of three columns and as a wide row on its own. Narrow: the unit and the names on one line, the door bands
+ * under them, and the Hand over button across the bottom. Wide (36 rem and up): the button moves to the right.
+ */
 .desk-card {
-  display: grid;
-  grid-template-columns: 6rem 1fr;
-  grid-template-areas: "unit names" "doors doors" "action action";
-  gap: 0.75rem 1rem;
+  container-type: inline-size;
   margin: 0;
-  padding: 1rem;
+  padding: 0;
+  overflow: hidden;           /* so the long-wait banner follows the card's rounded corners */
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
+.desk-body {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  grid-template-areas: "unit names" "doors doors" "action action";
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+}
+
 .desk-unit { grid-area: unit; }
+
+/* The names and the door bands are placed on the card's own grid, so the bands can use the card's full width. */
+.desk-main { display: contents; }
+.desk-names { grid-area: names; }
+.desk-card ul.doors { grid-area: doors; }
+.desk-action { grid-area: action; }
+
+@container (min-width: 36rem) {
+  .desk-body {
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    grid-template-areas: "unit names action" "unit doors action";
+    align-items: center;
+  }
+  .desk-unit { align-self: start; }
+  .desk-action { align-self: center; }
+}
 
 /*
  * A delivery that has waited too long: a banner across the top of the card and a thick edge in the warning
- * (long) or danger (very long) color. The banner says it in words too. Only these cards have a banner row, so
- * the others keep their normal spacing.
+ * (long) or danger (very long) color. The banner says it in words too. Only these cards have a banner.
  */
 .desk-flag {
-  grid-area: flag;
-  margin: -1rem -1rem 0;
   padding: 0.45rem 1rem;
-  /* The card has a 2px border, so the banner's corners are 2px tighter than the card's. */
-  border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
   background: var(--warn-solid);
   color: var(--on-solid);
   font-weight: 800;
@@ -604,18 +812,9 @@ ul.desk-list {
 .desk-card.is-very-long { border: 2px solid var(--danger-solid); }
 .is-very-long > .desk-flag { background: var(--danger-solid); }
 
-.desk-card.is-long, .desk-card.is-very-long {
-  grid-template-areas: "flag flag" "unit names" "doors doors" "action action";
-}
-
 .is-long .desk-wait, .is-very-long .desk-wait { font-weight: 700; }
 .is-long .desk-wait { color: var(--warn-text); }
 .is-very-long .desk-wait { color: var(--danger-text); }
-/* The names and the door bands are placed on the card's own grid, so the bands can use the card's full width. */
-.desk-main { display: contents; }
-.desk-names { grid-area: names; }
-.desk-card ul.doors { grid-area: doors; }
-.desk-action { grid-area: action; }
 
 /* How many items are waiting for the unit in all: a dark pill, deliberately not one of the palette's colors. */
 .desk-count {
@@ -683,19 +882,6 @@ li.door-row > .where {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 600;
-}
-
-@media (min-width: 40rem) {
-  .desk-card {
-    grid-template-columns: 7rem 1fr auto;
-    grid-template-areas: "unit names action" "unit doors action";
-    align-items: center;
-  }
-  .desk-card.is-long, .desk-card.is-very-long {
-    grid-template-areas: "flag flag flag" "unit names action" "unit doors action";
-  }
-  .desk-unit { align-self: start; }
-  .desk-action { align-self: center; }
 }
 
 /* ---------- Big colored buttons for choosing a door or an item type ---------- */
@@ -778,6 +964,76 @@ td form select { max-width: 12rem; min-height: 2.4rem; }
 
   /* The one main button of a form is as wide as the screen, so it cannot be missed with a thumb. */
   form p > button:only-child { width: 100%; }
+}
+
+/* ---------- The names-only registry: one tile per unit ---------- */
+
+ul.unit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.6rem;
+  margin: 1rem auto;
+  padding: 0;
+  list-style: none;
+}
+
+ul.unit-grid > li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+ul.unit-grid .unit { flex: none; min-width: 3rem; font-size: 1.35rem; }
+
+/* ---------- Wide screens ---------- */
+
+@media (min-width: 56rem) {
+  h1 { font-size: 1.75rem; margin-top: 1.5rem; }
+
+  /* A row's buttons sit side by side instead of one under another. */
+  td form { display: inline-flex; vertical-align: top; margin: 0 0.5rem 0.4rem 0; }
+
+  /* A table whose first column is only a short label (a unit, a name): that column is as wide as it needs to be
+     and the rest of the row gets the space, instead of every column being the same width. */
+  table.fit-first th:first-child, table.fit-first td:first-child { width: 1%; white-space: nowrap; }
+
+  /* A form of several short fields (add an account, add a resident): the fields sit side by side, with the button
+     at the end of the row, instead of one under another. */
+  form.fields-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; }
+  form.fields-row > p { margin: 0; flex: 1 1 12rem; max-width: 22rem; }
+  form.fields-row > p:has(> button) { flex: 0 0 auto; }
+  form.fields-row label > input:not([type="checkbox"]):not([type="radio"]), form.fields-row label > select { max-width: none; }
+
+  /* A form that is one labelled box and its button (rename, move, assign, add) keeps them on one line, and a row
+     of buttons that are each their own form (the status changes) sits side by side. */
+  form:not(.filters):has(> label + button) { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; }
+  form:not(.filters):has(> label + button) > label { flex: 1 1 14rem; max-width: 34rem; }
+  form > label + button { margin-top: 0; }
+  /* (a form whose only visible control is a button; it may also hold a hidden field) */
+  form:has(> button):not(:has(label, select, textarea, h2, input:not([type="hidden"]))) { display: inline-block; margin-right: 0.5rem; }
+
+  /* The box and button of a rename or color change stay together on one line inside a table row. */
+  td form { flex-wrap: nowrap; }
+
+  /* In those tables a cell that is stacked on a phone ("5D", the time, a link) reads as one line here, so a long
+     list takes a third of the height. The spaces between the pieces are already in the page. */
+  table.fit-first br { display: none; }
+}
+
+/* Changes of color on hover and focus ease in rather than snap, which feels calmer. Nothing moves, and nothing
+   is animated at all for anyone who has asked their device to reduce motion. */
+button, .button, .site-nav ul a, .site-nav summary, input, select, textarea {
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }
 
 /* The sign-in page: a single narrow box. */

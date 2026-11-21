@@ -30,7 +30,7 @@
     </form>
 
     <p th:if="${units.isEmpty()}">No units found.</p>
-    <table th:unless="${units.isEmpty()}">
+    <table class="fit-first" th:unless="${units.isEmpty()}">
         <thead>
             <tr><th>Unit</th><th>Residents (name, email, phone)</th><th></th></tr>
         </thead>

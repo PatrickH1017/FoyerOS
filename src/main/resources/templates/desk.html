@@ -57,11 +57,13 @@
          for each kind of item with its own count in front: "2 Package". The door is printed once per band, not
          beside every item, so several items read as a short list rather than a pile of tags. A card whose oldest
          item has waited too long also gets a banner across the top ("Long wait", "Very long wait"), in words as
-         well as color. The doors and item types appear in the manager's list order on every card. -->
+         well as color. The doors and item types appear in the manager's list order on every card. The cards sit in
+         as many columns as the screen has room for (see the stylesheet). -->
     <ul class="desk-list" th:unless="${rows.isEmpty()}">
         <li class="desk-card" th:each="row : ${rows}" th:with="level=${@waitCue.level(row.oldestReceivedAt())}"
             th:classappend="${level.css() != 'normal'} ? ('is-' + ${level.css()})">
             <div class="desk-flag" th:if="${level.css() != 'normal'}" th:text="${level.label()}">Long wait</div>
+            <div class="desk-body">
             <div class="desk-unit">
                 <span class="desk-unit-label" th:text="${row.unitLabel()}">5D</span>
                 <span class="desk-count"><span class="desk-count-number" th:text="${row.openCount()}">3</span>
@@ -88,6 +90,7 @@
             </div>
             <a class="button desk-action" th:href="@{/deliveries/unit/{id}(id=${row.unitId()})}"
                th:aria-label="'Hand over to unit ' + ${row.unitLabel()}">Hand over</a>
+            </div>
         </li>
     </ul>
 </body>

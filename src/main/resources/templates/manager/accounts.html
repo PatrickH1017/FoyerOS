@@ -22,7 +22,7 @@
     </div>
 
     <h2>Add a staff or handyman account</h2>
-    <form th:action="@{/manager/accounts}" method="post">
+    <form class="fields-row" th:action="@{/manager/accounts}" method="post">
         <p><label>Name <input name="name" required maxlength="200"></label></p>
         <p><label>Email (they sign in with it) <input type="email" name="email" required maxlength="254"></label></p>
         <p><label>Role

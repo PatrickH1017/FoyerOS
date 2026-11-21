@@ -18,21 +18,17 @@
     </form>
 
     <p th:if="${units.isEmpty()}">No units found.</p>
-    <table th:unless="${units.isEmpty()}">
-        <thead>
-            <tr><th>Unit</th><th>Residents</th></tr>
-        </thead>
-        <tbody>
-            <tr th:each="entry : ${units}">
-                <td th:text="${entry.unitLabel()}">5D</td>
-                <td>
-                    <span th:each="name, status : ${entry.residentNames()}">
-                        <span th:text="${name}">Name</span><span th:unless="${status.last}">, </span>
-                    </span>
-                    <span th:if="${entry.residentNames().isEmpty()}">(no residents listed)</span>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+    <!-- One tile per unit, as many across as fit: a list of hundreds of units is a few screens, not a long column. -->
+    <ul class="unit-grid" th:unless="${units.isEmpty()}">
+        <li th:each="entry : ${units}">
+            <strong class="unit" th:text="${entry.unitLabel()}">5D</strong>
+            <span>
+                <span th:each="name, status : ${entry.residentNames()}">
+                    <span th:text="${name}">Name</span><span th:unless="${status.last}">, </span>
+                </span>
+                <span class="muted" th:if="${entry.residentNames().isEmpty()}">(no residents listed)</span>
+            </span>
+        </li>
+    </ul>
 </body>
 </html>

@@ -63,6 +63,10 @@
 
             <!-- Big colored buttons instead of drop-down lists: one tap each, and the colors are the same ones staff
                  will see on the Desk. They are ordinary radio buttons underneath, so the form works the same. -->
+            <!-- On a wide screen the choices (door and what) are on the left and the details on the right, so the
+                 whole form is on screen at once; on a phone they follow one another. -->
+            <div class="split wide-left">
+            <div>
             <fieldset class="choices">
                 <legend>Door</legend>
                 <label class="choice" th:each="d : ${doors}" th:classappend="'tag-' + ${d.color().toLowerCase()}">
@@ -78,6 +82,8 @@
                     <span th:text="${t.name()}">Package</span>
                 </label>
             </fieldset>
+            </div>
+            <div>
             <p><label>Carrier
                 <select name="carrierId">
                     <option value="">None</option>
@@ -91,6 +97,8 @@
                 <input name="note" maxlength="200">
             </label></p>
             <p><button type="submit">Save</button></p>
+            </div>
+            </div>
         </form>
     </div>
 </body>

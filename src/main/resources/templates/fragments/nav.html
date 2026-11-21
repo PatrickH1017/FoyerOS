@@ -8,14 +8,12 @@
          page you are on is one of them. -->
     <header th:fragment="nav" th:if="${nav != null}" class="site-nav">
         <div class="inner">
-            <div class="bar">
-                <a class="brand" th:href="@{/}">FoyerOS</a>
-                <form th:action="@{/logout}" method="post">
-                    <button type="submit">Sign out</button>
-                </form>
-            </div>
+            <a class="brand" th:href="@{/}">FoyerOS</a>
             <p class="who"><span th:text="${nav.userName()}">name</span>, <span th:text="${nav.buildingName()}">building</span>
                 &middot; <a th:href="@{/password}" th:attr="aria-current=${nav.current() == 'password'} ? 'page'">Change password</a></p>
+            <form class="signout" th:action="@{/logout}" method="post">
+                <button type="submit">Sign out</button>
+            </form>
 
             <nav aria-label="Main">
                 <ul>

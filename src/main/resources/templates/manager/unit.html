@@ -53,7 +53,7 @@
 
     <div th:if="${detail.unit().active()}">
         <h2>Add a resident</h2>
-        <form th:action="@{/manager/units/{id}/residents(id=${detail.unit().id()})}" method="post">
+        <form class="fields-row" th:action="@{/manager/units/{id}/residents(id=${detail.unit().id()})}" method="post">
             <p><label>Full name
                 <input name="fullName" required maxlength="200"
                        th:value="${form != null} ? ${form.fullName()} : ''">

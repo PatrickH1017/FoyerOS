@@ -13,6 +13,9 @@
     <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
     <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
 
+    <!-- The facts and the notices on the left, the history and the actions on the right (stacked on a phone). -->
+    <div class="split">
+    <div>
     <table>
         <tr><th>Status</th><td><span class="badge" th:classappend="'status-' + ${detail.delivery().status().name().toLowerCase()}" th:text="${detail.delivery().status()}">OPEN</span></td></tr>
         <tr><th>What</th><td><span th:replace="~{fragments/tags :: what(${detail.delivery().itemTypeName()}, ${detail.delivery().itemTypeColor()}, null)}"></span></td></tr>
@@ -40,6 +43,8 @@
         </li>
     </ul>
 
+    </div>
+    <div>
     <h2>History</h2>
     <table>
         <thead><tr><th>When</th><th>What happened</th><th>Who</th><th>Details</th></tr></thead>
@@ -88,5 +93,7 @@
         <h2>Actions</h2>
         <button type="submit">Reopen (handed over by mistake)</button>
     </form>
+    </div>
+    </div>
 </body>
 </html>

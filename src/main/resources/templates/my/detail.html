@@ -14,6 +14,9 @@
     <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
     <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
 
+    <!-- What it is and what has happened on the left; what the resident can do on the right (stacked on a phone). -->
+    <div class="split">
+    <div>
     <table>
         <tr><th>Status</th><td><span class="badge" th:classappend="'status-' + ${detail.request().status().name().toLowerCase()}" th:text="${detail.request().status().label()}">New</span></td></tr>
         <tr><th>Kind</th><td th:text="${detail.request().categoryName()}">Plumbing</td></tr>
@@ -42,6 +45,8 @@
         </tbody>
     </table>
 
+    </div>
+    <div>
     <div th:if="${detail.request().status().name() != 'CANCELLED'}">
         <h2>Add a note</h2>
         <form th:action="@{/my/requests/{id}/comment(id=${detail.request().id()})}" method="post">
@@ -57,5 +62,7 @@
         <p>You can cancel until work starts.</p>
         <button type="submit">Cancel this request</button>
     </form>
+    </div>
+    </div>
 </body>
 </html>

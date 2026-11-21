@@ -8,12 +8,13 @@
 </head>
 <body>
     <div th:replace="~{fragments/nav :: nav}"></div>
-    <h1>Maintenance requests</h1>
+    <div class="page-head">
+        <h1>Maintenance requests</h1>
+        <p><a class="button" th:href="@{/maintenance/new}">Enter a request</a></p>
+    </div>
 
     <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
     <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
-
-    <p><a class="button" th:href="@{/maintenance/new}">Enter a request</a></p>
 
     <form class="filters" th:action="@{/maintenance}" method="get">
         <label>Show

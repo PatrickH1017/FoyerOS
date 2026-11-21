@@ -14,6 +14,9 @@
     <p class="notice" th:if="${message}" th:text="${message}">Saved.</p>
     <p th:if="${error}" role="alert" th:text="${error}">Something went wrong.</p>
 
+    <!-- What it is and what happened on the left; what to do about it on the right (stacked on a phone). -->
+    <div class="split">
+    <div>
     <table>
         <tr><th>Where</th><td th:text="${detail.request().location()}">Unit 5D</td></tr>
         <tr><th>Kind</th><td th:text="${detail.request().categoryName()}">Plumbing</td></tr>
@@ -51,6 +54,8 @@
         </tbody>
     </table>
 
+    </div>
+    <div>
     <h2>Add a note</h2>
     <form th:action="@{/maintenance/{id}/comment(id=${detail.request().id()})}" method="post">
         <p><label>Note
@@ -82,6 +87,8 @@
             </label>
             <button type="submit">Save</button>
         </form>
+    </div>
+    </div>
     </div>
 </body>
 </html>
